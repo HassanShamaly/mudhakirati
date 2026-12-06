@@ -1,0 +1,17 @@
+{
+  "name": "مذكرتي",
+  "short_name": "مذكرتي",
+  "description": "مذكرة شخصية مشفّرة: يوميات، ملاحظات، مهام، أهداف وعادات",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f6f2e9",
+  "theme_color": "#1f5c55",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

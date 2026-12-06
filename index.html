@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5c55">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>مذكرتي</title>
+<style>
+:root{
+  --bg:#f6f2e9;--surface:#fffdf8;--surface2:#efe8da;--ink:#2b2620;--muted:#7d7366;--line:#e4dccb;
+  --pri:#1f5c55;--pri-ink:#fff;--pri-soft:#dcebe7;--acc:#c0812a;--danger:#b23b3b;--ok:#2f7d4f;
+  --mood1:#c75b5b;--mood2:#d88f4a;--mood3:#b9ab7c;--mood4:#6aa47a;--mood5:#2f8f6f;
+  --n-yellow:#fbf0c9;--n-green:#dcefe0;--n-blue:#dbe8f4;--n-pink:#f6dfe3;
+  --shadow:0 1px 2px rgba(40,30,10,.05),0 6px 18px rgba(60,40,10,.06);--r:14px;
+  --font:"Segoe UI","Noto Sans Arabic","Noto Naskh Arabic",Tahoma,system-ui,sans-serif;
+}
+[data-theme=dark]{
+  --bg:#131615;--surface:#1c201f;--surface2:#262b2a;--ink:#ebe6dc;--muted:#9b958a;--line:#2f3533;
+  --pri:#55b5a7;--pri-ink:#0c1412;--pri-soft:#203a36;--acc:#e0a44e;--danger:#e07272;--ok:#6cc08c;
+  --n-yellow:#3a3420;--n-green:#1f3427;--n-blue:#1f2e3d;--n-pink:#3b2429;--shadow:0 1px 2px rgba(0,0,0,.3);
+}
+@media (prefers-color-scheme:dark){[data-theme=auto]{
+  --bg:#131615;--surface:#1c201f;--surface2:#262b2a;--ink:#ebe6dc;--muted:#9b958a;--line:#2f3533;
+  --pri:#55b5a7;--pri-ink:#0c1412;--pri-soft:#203a36;--acc:#e0a44e;--danger:#e07272;--ok:#6cc08c;
+  --n-yellow:#3a3420;--n-green:#1f3427;--n-blue:#1f2e3d;--n-pink:#3b2429;--shadow:0 1px 2px rgba(0,0,0,.3);
+}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.muted{color:var(--muted)} .small{font-size:.85rem} .grow{flex:1;min-width:0}
+h1,h2,h3{margin:0;line-height:1.3}
+h3{font-size:1.02rem;margin-bottom:.6rem}
+
+/* buttons & inputs */
+.btn{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:.5rem .9rem;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--pri)}
+.btn.primary{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.btn.danger{color:var(--danger)} .btn.ghost{background:transparent}
+.btn.block{width:100%;justify-content:center}
+.btn:disabled{opacity:.55;cursor:wait}
+.icon{border:0;background:transparent;cursor:pointer;font-size:1.1rem;padding:.3rem .5rem;border-radius:8px;color:var(--muted)}
+.icon:hover{background:var(--surface2)}
+.link{border:0;background:none;color:var(--pri);cursor:pointer;text-decoration:underline;padding:.3rem}
+input[type=text],input[type=password],input[type=date],input[type=datetime-local],input[type=search],select,textarea,input:not([type]){
+  width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.55rem .75rem;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+label{display:block;font-size:.9rem;color:var(--muted)}
+label>input,label>select{margin-top:.25rem;color:var(--ink)}
+.chk-l{display:flex;align-items:center;gap:.45rem;color:var(--ink);cursor:pointer}
+.chk-l input{width:auto;margin:0}
+
+/* lock */
+.lock{position:fixed;inset:0;display:grid;place-items:center;padding:1.2rem;background:radial-gradient(120% 80% at 50% 0%,var(--pri-soft),var(--bg))}
+.lock-card{width:min(400px,100%);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:2rem 1.6rem;box-shadow:var(--shadow);text-align:center}
+.lock-card .logo{width:76px;height:76px;border-radius:20px;margin-bottom:.6rem}
+.lock-card h1{font-size:1.7rem;margin-bottom:.2rem}
+.lock-card form{display:grid;gap:.6rem;margin-top:1rem}
+.lock-card input{text-align:center;font-size:1.1rem}
+.warn{background:#fff4e0;color:#7a4a0c;border-radius:10px;padding:.6rem .8rem;font-size:.85rem;margin-top:.8rem;text-align:start}
+[data-theme=dark] .warn{background:#3a2d17;color:#f0cf98}
+@media (prefers-color-scheme:dark){[data-theme=auto] .warn{background:#3a2d17;color:#f0cf98}}
+.err{color:var(--danger)!important}
+
+/* layout */
+.app{display:flex;min-height:100vh}
+.side{width:230px;flex-shrink:0;background:var(--surface);border-inline-end:1px solid var(--line);padding:1.2rem .8rem;display:flex;flex-direction:column;gap:.2rem;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:.6rem;padding:.2rem .6rem 1rem;font-weight:700;font-size:1.25rem}
+.brand img{width:36px;height:36px;border-radius:10px}
+.nav-b{display:flex;align-items:center;gap:.7rem;border:0;background:transparent;text-align:start;padding:.6rem .8rem;border-radius:10px;cursor:pointer;color:var(--ink);width:100%}
+.nav-b:hover{background:var(--surface2)}
+.nav-b.on{background:var(--pri-soft);color:var(--pri);font-weight:600}
+.nav-b .e{width:1.4rem;text-align:center}
+.side .spacer{flex:1}
+main{flex:1;min-width:0;padding:1.2rem clamp(1rem,3vw,2.2rem) 6rem}
+.top{display:flex;align-items:center;gap:.8rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.top h2{font-size:1.45rem;flex:1}
+.top .search{width:min(320px,100%)}
+.bottom{display:none}
+.fab{display:none}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem;box-shadow:var(--shadow)}
+.stack{display:grid;gap:1rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+.empty{color:var(--muted);text-align:center;padding:1.2rem .5rem;font-size:.95rem}
+.banner{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;background:var(--pri-soft);border-radius:var(--r);padding:.8rem 1rem}
+.banner p{margin:0;flex:1;min-width:200px}
+
+.hero{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:linear-gradient(135deg,var(--pri),color-mix(in srgb,var(--pri) 70%,#000));color:#fff;border-radius:18px;padding:1.3rem 1.4rem}
+[data-theme=dark] .hero{color:#0c1412}
+.hero .g{font-size:1.35rem;font-weight:700}
+.hero .h{opacity:.85}
+.hero .btn{background:#fff;color:#1f5c55;border:0;font-weight:600}
+
+/* rows */
+.row{display:flex;align-items:center;gap:.7rem;padding:.55rem 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .sub{font-size:.82rem;color:var(--muted)}
+.row [data-act=open]{cursor:pointer}
+.chk{width:26px;height:26px;flex-shrink:0;border-radius:50%;border:2px solid var(--pri);background:transparent;cursor:pointer;color:var(--pri-ink);font-size:.8rem;display:grid;place-items:center}
+.task.done .chk{background:var(--pri)}
+.task.done .t{text-decoration:line-through;color:var(--muted)}
+.late{color:var(--danger)!important;font-weight:600}
+.prio-high{color:var(--danger)} .prio-low{color:var(--muted)}
+.week{display:flex;gap:4px}
+.day{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);cursor:pointer;font-size:.75rem;color:var(--muted)}
+.day.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.day.today{outline:2px solid var(--acc);outline-offset:1px}
+
+/* calendar */
+.cal-head{display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem}
+.cal-head .ttl{flex:1;text-align:center}
+.cal-head .ttl b{display:block;font-size:1.1rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .wd{text-align:center;font-size:.78rem;color:var(--muted);padding-bottom:.2rem}
+.cal-d{position:relative;aspect-ratio:1/1;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}
+.cal-d .n{font-weight:600}
+.cal-d .hj{font-size:.65rem;color:var(--muted)}
+.cal-d.has{background:color-mix(in srgb,var(--m,var(--pri)) 22%,var(--surface));border-color:var(--m,var(--pri))}
+.cal-d.today{outline:2px solid var(--acc)}
+.cal-d:hover{border-color:var(--pri)}
+
+/* entries & notes */
+.entry{cursor:pointer;display:block}
+.entry .d{font-size:.82rem;color:var(--muted)}
+.entry .tt{font-weight:700;font-size:1.05rem;margin:.1rem 0}
+.entry .sn{color:var(--muted);font-size:.92rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.entry:hover{border-color:var(--pri)}
+.notes{columns:260px;column-gap:1rem}
+.notes .card{break-inside:avoid;margin-bottom:1rem}
+.card[data-color=yellow]{background:var(--n-yellow)} .card[data-color=green]{background:var(--n-green)}
+.card[data-color=blue]{background:var(--n-blue)} .card[data-color=pink]{background:var(--n-pink)}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.4rem}
+.tag{font-size:.75rem;background:var(--surface2);border-radius:99px;padding:.1rem .55rem;color:var(--muted)}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:.25rem .8rem;cursor:pointer;font-size:.88rem}
+.chip.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.tabs{display:flex;gap:.3rem;background:var(--surface2);padding:.25rem;border-radius:12px;width:fit-content;margin-bottom:1rem}
+.tabs button{border:0;background:transparent;padding:.35rem 1rem;border-radius:9px;cursor:pointer}
+.tabs button.on{background:var(--surface);box-shadow:var(--shadow);font-weight:600}
+.grp{font-size:.85rem;color:var(--muted);margin:1rem 0 .2rem;font-weight:600}
+.bar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:.5rem 0}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.steps-v{list-style:none;padding:0;margin:.4rem 0 0}
+.steps-v li{display:flex;gap:.5rem;align-items:center;padding:.15rem 0;cursor:pointer}
+.steps-v li.d span{text-decoration:line-through;color:var(--muted)}
+.badge{font-size:.75rem;background:var(--pri-soft);color:var(--pri);border-radius:99px;padding:.1rem .6rem;white-space:nowrap}
+
+/* dialogs */
+dialog{border:0;border-radius:18px;padding:0;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25);width:min(720px,96vw);max-height:92vh}
+dialog::backdrop{background:rgba(20,18,14,.45);backdrop-filter:blur(2px)}
+.ed{display:flex;flex-direction:column;gap:.75rem;padding:1rem 1.2rem 1.1rem;max-height:92vh;overflow:auto}
+.ed-head{display:flex;align-items:center;gap:.5rem}
+.pill{background:var(--pri-soft);color:var(--pri);border-radius:99px;padding:.2rem .8rem;font-size:.85rem;font-weight:600}
+.ed-title{font-size:1.25rem!important;font-weight:700;border:0!important;box-shadow:none!important;padding-inline:0!important;background:transparent!important}
+.ed textarea{min-height:32vh;resize:vertical;line-height:1.9;font-size:1.02rem}
+.fields{display:flex;gap:.8rem;flex-wrap:wrap;align-items:end}
+.fields>label{flex:1;min-width:170px}
+.moods{display:flex;gap:.3rem}
+.mood input{display:none}
+.mood span{display:grid;place-items:center;width:40px;height:40px;font-size:1.4rem;border-radius:10px;cursor:pointer;filter:grayscale(1);opacity:.55;border:2px solid transparent}
+.mood input:checked+span{filter:none;opacity:1;border-color:var(--acc);background:var(--surface2)}
+.colors{display:flex;gap:.4rem;align-items:center}
+.colors input{display:none}
+.colors span{display:block;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.colors input:checked+span{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri-soft)}
+.step{display:flex;gap:.5rem;align-items:center;margin-bottom:.35rem}
+.step input[type=checkbox]{width:18px;height:18px}
+.sugs{display:flex;flex-wrap:wrap;gap:.4rem}
+.atts{display:flex;flex-wrap:wrap;gap:.5rem}
+.att{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface2)}
+.att img{display:block;width:96px;height:96px;object-fit:cover;cursor:zoom-in}
+.att.file{padding:.45rem 2rem .45rem .7rem;font-size:.85rem;cursor:pointer;max-width:260px}
+.att.file span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att .x{position:absolute;top:3px;inset-inline-start:3px;border:0;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;font-size:.7rem}
+.att.file .x{top:50%;transform:translateY(-50%)}
+.ed-foot{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding-top:.6rem;border-top:1px solid var(--line)}
+.ed>.ed-foot{position:sticky;bottom:-1.1rem;background:var(--surface);padding-bottom:.9rem;margin-bottom:-.9rem;z-index:2}
+.ask{padding:1.2rem;display:grid;gap:.8rem}
+#lb{background:transparent;box-shadow:none;width:auto;max-width:96vw}
+#lb img{max-width:94vw;max-height:88vh;border-radius:12px;display:block;cursor:zoom-out}
+.menu{position:fixed;z-index:50;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.18);padding:.4rem;min-width:190px}
+.menu button{display:flex;gap:.6rem;width:100%;border:0;background:transparent;padding:.6rem .8rem;border-radius:9px;cursor:pointer;text-align:start}
+.menu button:hover{background:var(--surface2)}
+#toast{position:fixed;inset:auto 50% 1.4rem auto;transform:translateX(50%);margin:0;border:0;background:var(--ink);color:var(--bg);padding:.6rem 1.1rem;border-radius:12px;box-shadow:var(--shadow);font-size:.95rem;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+#toast.bad{background:var(--danger);color:#fff}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.7rem;margin-bottom:.8rem}
+.row-btns{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.kv{display:flex;justify-content:space-between;padding:.25rem 0;border-bottom:1px dashed var(--line)}
+.res-type{font-size:.75rem}
+.topbtn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:.45rem .7rem;cursor:pointer;font-size:1rem;line-height:1.3}
+.topbtn:hover{border-color:var(--pri)}
+.code{font-family:Consolas,monospace;direction:ltr;unicode-bidi:isolate;background:var(--surface2);padding:.2rem .5rem;border-radius:6px;letter-spacing:.5px;word-break:break-all}
+.ok-t{color:var(--ok)} .sync-row{display:flex;gap:.5rem;align-items:end;flex-wrap:wrap}.sync-row label{flex:1;min-width:200px}
+
+/* mobile */
+@media (max-width:820px){
+  .side{display:none}
+  main{padding:1rem 1rem 7rem}
+  .top h2{font-size:1.25rem}
+  .top .search{width:100%;order:3}
+  .top .newbtn{display:none}
+  .top h2{flex:1 1 auto}
+  .bottom{display:flex;position:fixed;bottom:0;inset-inline:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom))}
+  .bottom button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;font-size:.7rem;padding:.35rem 0;color:var(--muted);cursor:pointer}
+  .bottom button .e{font-size:1.25rem;line-height:1.2}
+  .bottom button.on{color:var(--pri);font-weight:700}
+  .fab{display:grid;place-items:center;position:fixed;z-index:21;bottom:calc(4.6rem + env(safe-area-inset-bottom));inset-inline-start:1rem;width:56px;height:56px;border-radius:18px;border:0;background:var(--pri);color:var(--pri-ink);font-size:1.8rem;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+  dialog{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0;margin:0}
+  .ed{max-height:100dvh;height:100dvh}
+  .ed textarea{flex:1;min-height:30vh}
+  .ask{padding-top:2rem}
+  dialog#ask{height:auto;border-radius:18px;margin:auto;width:92vw}
+  .day{width:28px;height:28px}
+  .grid2{grid-template-columns:1fr}
+  .hero .btn{width:100%;justify-content:center}
+  .hero .g{font-size:1.2rem}
+}
+
+/* print / pdf */
+#print{display:none}
+@media print{
+  body>*:not(#print){display:none!important}
+  body{background:#fff}
+  #print{display:block;color:#000;font-size:12pt;font-family:var(--font)}
+  #print h1{font-size:20pt;margin-bottom:4pt}
+  #print .pm{color:#555;font-size:9.5pt;margin-bottom:12pt}
+  #print article{border-top:1px solid #bbb;padding:10pt 0 6pt}
+  #print h2{font-size:14pt;margin-bottom:2pt}
+  #print .body{white-space:pre-wrap;line-height:1.8;margin-top:6pt}
+  #print img{max-width:48%;max-height:240pt;margin:4pt;border-radius:4pt}
+  #print ul{margin:4pt 0;padding-inline-start:16pt}
+  @page{margin:16mm}
+}
+</style>
+</head>
+<body>
+
+<!-- شاشة القفل -->
+<div id="lock" class="lock" hidden>
+  <div class="lock-card">
+    <img src="icons/icon-192.png" class="logo" alt="">
+    <h1>مذكرتي</h1>
+    <p id="lockMsg" class="muted"></p>
+    <form id="lockForm">
+      <input type="password" id="pass1" placeholder="كلمة المرور" required>
+      <input type="password" id="pass2" placeholder="تأكيد كلمة المرور" autocomplete="new-password" hidden>
+      <button class="btn primary block" id="lockBtn">فتح</button>
+    </form>
+    <div id="setupNote" class="warn" hidden>⚠️ كل محتوى المذكرة بيتشفّر بكلمة المرور دي. <b>لو نسيتها مفيش أي طريقة لاسترجاع البيانات</b> — اكتبها في مكان آمن (مثلاً في تطبيق Vault).</div>
+    <button class="link small" id="restoreFromLock" type="button">استعادة من نسخة احتياطية</button>
+  </div>
+</div>
+
+<!-- التطبيق -->
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <div class="brand"><img src="icons/icon-192.png" alt=""> مذكرتي</div>
+    <nav id="sideNav"></nav>
+    <div class="spacer"></div>
+    <button class="nav-b" data-act="lock-now"><span class="e">🔒</span> قفل</button>
+  </aside>
+  <main>
+    <div class="top">
+      <h2 id="viewTitle"></h2>
+      <input type="search" class="search" id="q" placeholder="🔍 بحث في كل المذكرة…" dir="auto">
+      <button class="topbtn" id="syncBtn" data-act="sync-now" title="مزامنة" hidden>☁️</button><button class="topbtn" data-act="quick-backup" title="نسخة احتياطية الآن">💾</button>
+      <button class="btn primary newbtn" data-act="new-menu">＋ جديد</button>
+    </div>
+    <section id="view"></section>
+  </main>
+  <nav class="bottom" id="bottomNav"></nav>
+  <button class="fab" data-act="new-menu" aria-label="جديد">＋</button>
+</div>
+
+<div id="newMenu" class="menu" hidden></div>
+<dialog id="editor"></dialog>
+<dialog id="ask"></dialog>
+<dialog id="lb"><img alt="" data-act="lb-close"></dialog>
+<div id="toast" popover="manual"></div>
+<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+<div id="print"></div>
+
+<script>
+'use strict';
+/* ========= أدوات عامة ========= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const enc=new TextEncoder(), dec=new TextDecoder();
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const parseYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parseYmd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const nf=new Intl.NumberFormat('ar-SA');
+const F={
+  long:new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
+  hijri:new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}),
+  hijriDay:new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric'}),
+  hijriMonth:new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{month:'long',year:'numeric'}),
+  month:new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{month:'long',year:'numeric'}),
+  dayNum:new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{day:'numeric'}),
+  short:new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{weekday:'short',day:'numeric',month:'short'}),
+  shortY:new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{day:'numeric',month:'short',year:'numeric'}),
+  time:new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{hour:'numeric',minute:'2-digit'}),
+  wd:new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{weekday:'narrow'}),
+  dt:new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})
+};
+const fmtSize=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(0)+' KB':(b/1048576).toFixed(1)+' MB';
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const ub64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const encRec=o=>({iv:b64(o.iv),ct:b64(o.ct)}), decRec=o=>({iv:ub64(o.iv),ct:ub64(o.ct)});
+
+let toastT;
+function toast(msg,bad=false){const t=$('#toast');t.textContent=msg;t.classList.toggle('bad',bad);try{t.hidePopover?.();t.showPopover?.()}catch{}t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('show');setTimeout(()=>{try{t.hidePopover?.()}catch{}},250)},2600)}
+
+/* ========= قاعدة البيانات المحلية (IndexedDB) ========= */
+const DB={
+  db:null,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('mudhakirati',1);
+    r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('meta');d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('files',{keyPath:'id'})};
+    r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+  st(s,m='readonly'){return this.db.transaction(s,m).objectStore(s)},
+  p(r){return new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+  get(s,k){return this.p(this.st(s).get(k))},
+  put(s,v,k){const o=this.st(s,'readwrite');return this.p(k===undefined?o.put(v):o.put(v,k))},
+  del(s,k){return this.p(this.st(s,'readwrite').delete(k))},
+  all(s){return this.p(this.st(s).getAll())},
+  clear(s){return this.p(this.st(s,'readwrite').clear())},
+  keys(s){return this.p(this.st(s).getAllKeys())},
+  putMany(s,arr){return new Promise((res,rej)=>{const tx=this.db.transaction(s,'readwrite');const o=tx.objectStore(s);arr.forEach(v=>o.put(v));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+};
+
+/* ========= التشفير (AES-GCM 256 + PBKDF2) ========= */
+const Crypto={
+  key:null,
+  async derive(pass,salt,iter){const base=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])},
+  async encBytes(buf,key=this.key){const iv=crypto.getRandomValues(new Uint8Array(12));return {iv,ct:new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf))}},
+  async decBytes(o,key=this.key){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:o.iv},key,o.ct))},
+  encJSON(o){return this.encBytes(enc.encode(JSON.stringify(o)))},
+  async decJSON(o){return JSON.parse(dec.decode(await this.decBytes(o)))},
+  importRaw(raw){return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt'])}
+};
+const ITER=310000;
+const kidOf=async raw=>b64(new Uint8Array(await crypto.subtle.digest('SHA-256',raw))).slice(0,22);
+async function createVault(pass){
+  const salt=crypto.getRandomValues(new Uint8Array(16));const kek=await Crypto.derive(pass,salt,ITER);
+  const raw=crypto.getRandomValues(new Uint8Array(32));const wrapped=await Crypto.encBytes(raw,kek);
+  S.kid=await kidOf(raw);await DB.put('meta',{v:1,salt,iter:ITER,wrapped,kid:S.kid,upd:Date.now()},'vault');Crypto.key=await Crypto.importRaw(raw);raw.fill(0);
+}
+async function adoptKey(raw){
+  S.kid=await kidOf(raw);Crypto.key=await Crypto.importRaw(raw);raw.fill(0);
+  const v=await DB.get('meta','vault');if(!v.kid){v.kid=S.kid;v.upd=v.upd||1;await DB.put('meta',v,'vault')}
+}
+const vaultToJSON=v=>({salt:b64(v.salt),iter:v.iter,wrapped:encRec(v.wrapped),kid:v.kid,upd:v.upd||1});
+const vaultFromJSON=j=>({v:1,salt:ub64(j.salt),iter:j.iter,wrapped:decRec(j.wrapped),kid:j.kid,upd:j.upd||1});
+async function openVault(pass,v){
+  v=v||await DB.get('meta','vault');const kek=await Crypto.derive(pass,v.salt,v.iter);
+  try{return await Crypto.decBytes(v.wrapped,kek)}catch{return null}
+}
+
+/* ========= الحالة ========= */
+const S={items:new Map(),fileMeta:new Map(),urls:new Map(),view:'home',search:'',noteTag:null,taskTab:'open',
+  cal:{y:new Date().getFullYear(),m:new Date().getMonth()},settings:{autoLock:5,theme:'auto',lastBackup:0},
+  backupDir:null,backupPerm:'none',setup:false,kid:null,sync:{state:'',msg:''}};
+const TYPES={diary:{n:'يومية',i:'📔'},note:{n:'ملاحظة',i:'🗒️'},task:{n:'مهمة',i:'✅'},goal:{n:'هدف',i:'🎯'},habit:{n:'عادة',i:'🔁'}};
+const MOODS=[['1','😞','سيئ'],['2','😕','متضايق'],['3','😐','عادي'],['4','🙂','جيد'],['5','😄','رائع']];
+const moodIcon=m=>(MOODS.find(x=>x[0]===String(m))||[])[1]||'';
+const VIEWS=[['home','🏠','الرئيسية'],['diary','📔','اليوميات'],['notes','🗒️','الملاحظات'],['tasks','✅','المهام'],['goals','🎯','الأهداف والعادات'],['settings','⚙️','الإعدادات']];
+const items=()=>[...S.items.values()];
+const byType=t=>items().filter(i=>i.type===t);
+const saveSettings=()=>DB.put('meta',S.settings,'settings');
+
+/* ========= العناصر والمرفقات ========= */
+async function loadAll(){
+  S.items.clear();let bad=0;
+  for(const r of await DB.all('items')){try{S.items.set(r.id,await Crypto.decJSON(r))}catch{bad++}}
+  if(bad)toast(`تعذّر فك تشفير ${nf.format(bad)} عنصر`,true);
+}
+async function saveItem(it,touch=true){
+  if(touch)it.updated=Date.now();S.items.set(it.id,it);
+  const e=await Crypto.encJSON(it);await DB.put('items',{id:it.id,iv:e.iv,ct:e.ct});scheduleBackup();if(touch)scheduleSync();
+}
+async function deleteItem(it){for(const f of it.files||[])await deleteFile(f);S.items.delete(it.id);await DB.del('items',it.id);
+  const tb=await DB.get('meta','tombs')||{};tb[it.id]=Date.now();await DB.put('meta',tb,'tombs');scheduleBackup();scheduleSync()}
+async function shrinkImage(file){
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size<1.2*1048576)return file;
+  try{const bmp=await createImageBitmap(file),sc=Math.min(1,2000/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(!b||b.size>=file.size)return file;
+    return new File([b],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'})}catch{return file}
+}
+async function saveFile(file){
+  file=await shrinkImage(file);if(Sync.on()&&file.size>7.5*1048576)toast(`«${file.name}» أكبر من ٧٫٥ ميجا — هيفضل على الجهاز ده بس ومش هيتزامن`);
+  const id=uid();const data=await Crypto.encBytes(await file.arrayBuffer());
+  const m={name:file.name||'ملف',type:file.type||'application/octet-stream',size:file.size};
+  await DB.put('files',{id,meta:await Crypto.encJSON(m),data});S.fileMeta.set(id,m);return id;
+}
+async function deleteFile(id){await DB.del('files',id);S.fileMeta.delete(id);const u=S.urls.get(id);if(u){URL.revokeObjectURL(u);S.urls.delete(id)}}
+async function fileMeta(id){if(S.fileMeta.has(id))return S.fileMeta.get(id);const r=await DB.get('files',id);if(!r)return null;const m=await Crypto.decJSON(r.meta);S.fileMeta.set(id,m);return m}
+async function fileURL(id){if(S.urls.has(id))return S.urls.get(id);const r=await DB.get('files',id);if(!r)return '';const m=await fileMeta(id);
+  const u=URL.createObjectURL(new Blob([await Crypto.decBytes(r.data)],{type:m.type}));S.urls.set(id,u);return u}
+function newItem(type,extra={}){
+  const now=Date.now();const b={id:uid(),type,title:'',body:'',tags:[],files:[],created:now,updated:now};
+  if(type==='diary')Object.assign(b,{date:today(),mood:''});
+  if(type==='note')Object.assign(b,{pinned:false,color:''});
+  if(type==='task')Object.assign(b,{due:'',priority:'normal',remind:false,done:false,notified:false});
+  if(type==='goal')Object.assign(b,{target:'',steps:[]});
+  if(type==='habit')Object.assign(b,{log:{}});
+  return Object.assign(b,extra);
+}
+const itemDate=i=>i.type==='diary'?i.date:ymd(new Date(i.created));
+
+/* ========= القفل والفتح ========= */
+let fails=0;
+function lockMsg(m,bad=false){const e=$('#lockMsg');e.textContent=m;e.classList.toggle('err',bad)}
+async function showLock(){
+  const v=await DB.get('meta','vault');S.setup=!v;
+  $('#lock').hidden=false;$('#app').hidden=true;$('#newMenu').hidden=true;
+  $('#pass2').hidden=!S.setup;$('#pass2').required=S.setup;$('#setupNote').hidden=!S.setup;
+  $('#pass1').autocomplete=S.setup?'new-password':'current-password';
+  $('#lockBtn').textContent=S.setup?'إنشاء المذكرة':'فتح';$('#lockBtn').disabled=false;
+  $('#pass1').value='';$('#pass2').value='';
+  lockMsg(S.setup?'أهلاً بك 👋 اختار كلمة مرور لحماية مذكرتك':'أدخل كلمة المرور');
+  setTimeout(()=>$('#pass1').focus(),60);
+}
+$('#lockForm').addEventListener('submit',async e=>{
+  e.preventDefault();const p1=$('#pass1').value,btn=$('#lockBtn');
+  if(S.backupDir&&S.backupPerm==='prompt')S.backupDir.requestPermission({mode:'readwrite'}).then(p=>S.backupPerm=p).catch(()=>{});
+  if(S.setup){
+    if(p1.length<6)return lockMsg('كلمة المرور لازم تكون ٦ أحرف/أرقام على الأقل',true);
+    if(p1!==$('#pass2').value)return lockMsg('كلمتا المرور غير متطابقتين',true);
+    btn.disabled=true;lockMsg('جارٍ تجهيز المذكرة المشفّرة…');await createVault(p1);await loadAll();return enterApp();
+  }
+  btn.disabled=true;lockMsg('جارٍ الفتح…');
+  const raw=await openVault(p1);
+  if(!raw){fails++;lockMsg('كلمة المرور غير صحيحة',true);await sleep(Math.min(fails*800,6000));btn.disabled=false;$('#pass1').select();return}
+  fails=0;await adoptKey(raw);await loadAll();enterApp();
+});
+function enterApp(){
+  $('#lock').hidden=true;$('#app').hidden=false;$('#pass1').value='';$('#pass2').value='';
+  lastAct=Date.now();buildNav();render();checkReminders();setSyncUI();syncNow();
+}
+async function lock(){
+  if(!Crypto.key)return;
+  const ed=$('#editor');
+  if(ed.open){if(ED&&ED.dirty){try{await edSave(true)}catch{}}else await edDiscard();ed.close()}
+  for(const d of ['#ask','#lb'])if($(d).open)$(d).close();
+  flushBackup();
+  if(Sync.on()&&(syncPend||Sync.busy))await Promise.race([syncNow(),sleep(6000)]);
+  Crypto.key=null;S.items.clear();S.fileMeta.clear();for(const u of S.urls.values())URL.revokeObjectURL(u);S.urls.clear();
+  $('#view').innerHTML='';$('#q').value='';S.search='';showLock();
+}
+let lastAct=Date.now();
+['pointerdown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>lastAct=Date.now(),{passive:true,capture:true}));
+const idleTooLong=()=>S.settings.autoLock>0&&Date.now()-lastAct>S.settings.autoLock*60000;
+setInterval(()=>{if(Crypto.key){if(idleTooLong())lock();else{checkReminders();if(Sync.on()&&!document.hidden&&Date.now()-Sync.lastTry>90000)syncNow()}}},15000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flushBackup();if(syncPend)syncNow()}else if(Crypto.key){if(idleTooLong())lock();else syncNow()}});
+
+/* ========= التنقل والعرض ========= */
+function buildNav(){
+  $('#sideNav').innerHTML=VIEWS.map(v=>`<button class="nav-b" data-act="nav" data-v="${v[0]}"><span class="e">${v[1]}</span>${v[2]}</button>`).join('');
+  $('#bottomNav').innerHTML=VIEWS.map(v=>`<button data-act="nav" data-v="${v[0]}"><span class="e">${v[1]}</span>${v[2].split(' ')[0]}</button>`).join('');
+}
+function render(){
+  if(!Crypto.key)return;
+  $$('[data-act=nav]').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view&&!S.search));
+  if(S.search){$('#viewTitle').textContent='نتائج البحث';$('#view').innerHTML=vSearch();return}
+  $('#viewTitle').textContent=VIEWS.find(v=>v[0]===S.view)[2];
+  $('#view').innerHTML=({home:vHome,diary:vDiary,notes:vNotes,tasks:vTasks,goals:vGoals,settings:vSettings})[S.view]();
+  if(S.view==='settings')fillSettingsAsync();
+}
+const emptyBox=(msg,act,label)=>`<div class="empty">${msg}${act?`<br><button class="btn" style="margin-top:.6rem" ${act}>${label}</button>`:''}</div>`;
+
+/* --- الرئيسية --- */
+function vHome(){
+  const t=today(),now=new Date();
+  const dToday=byType('diary').find(i=>i.date===t);
+  const tasks=byType('task').filter(x=>!x.done&&x.due&&x.due.slice(0,10)<=t).sort((a,b)=>a.due.localeCompare(b.due));
+  const habits=byType('habit');
+  const pinned=byType('note').filter(n=>n.pinned).sort((a,b)=>b.updated-a.updated).slice(0,6);
+  const onDay=byType('diary').filter(d=>d.date.slice(5)===t.slice(5)&&d.date.slice(0,4)!==t.slice(0,4)).sort((a,b)=>b.date.localeCompare(a.date));
+  const h=now.getHours(),greet=h<12?'صباح الخير':h<17?'مساء النور':'مساء الخير';
+  return `<div class="stack">
+  ${backupBanner()}
+  <div class="hero"><div class="grow"><div class="h">${greet} ☀️</div><div class="g">${F.long.format(now)}</div><div class="h">${F.hijri.format(now)}</div></div>
+    <button class="btn" data-act="diary-today">${dToday?'📖 افتح يومية اليوم':'✍️ اكتب يومية اليوم'}</button></div>
+  <div class="grid2">
+    <section class="card"><h3>✅ مهام اليوم والمتأخرة</h3>${tasks.length?tasks.map(taskRow).join(''):emptyBox('مفيش مهام مستحقة النهارده 👌','data-act="new" data-t="task"','＋ مهمة')}</section>
+    <section class="card"><h3>🔁 عاداتي</h3>${habits.length?habits.map(habitRow).join(''):emptyBox('تابع عاداتك اليومية: ورد، رياضة، قراءة…','data-act="new" data-t="habit"','＋ عادة')}</section>
+  </div>
+  ${pinned.length?`<section><h3>📌 ملاحظات مثبّتة</h3><div class="notes">${pinned.map(noteCard).join('')}</div></section>`:''}
+  ${onDay.length?`<section class="card"><h3>🕰️ في مثل هذا اليوم</h3>${onDay.map(d=>`<div class="row"><div class="grow" data-act="open" data-id="${d.id}"><div class="t">${moodIcon(d.mood)} ${esc(d.title||'يومية')}</div><div class="sub">${F.shortY.format(parseYmd(d.date))}</div></div></div>`).join('')}</section>`:''}
+  </div>`;
+}
+function backupBanner(){
+  if(!S.items.size)return '';
+  if(S.backupDir&&S.backupPerm!=='granted')return `<div class="banner"><p>💾 النسخ الاحتياطي التلقائي متوقف لحين السماح بالوصول لمجلد النسخ.</p><button class="btn primary" data-act="grant-backup">تفعيل</button></div>`;
+  if(!(S.backupDir&&S.backupPerm==='granted')&&Date.now()-(S.settings.lastBackup||0)>7*864e5)
+    return `<div class="banner"><p>💾 ${S.settings.lastBackup?'آخر نسخة احتياطية من أكتر من أسبوع.':'لسه ما عملتش نسخة احتياطية.'} احفظ نسخة مشفّرة دلوقتي.</p><button class="btn primary" data-act="backup-download">تنزيل نسخة</button></div>`;
+  return '';
+}
+function dueInfo(t){
+  if(!t.due)return '';const d=new Date(t.due),ds=t.due.slice(0,10),td=today();const hasT=t.due.length>10;
+  const time=hasT?' '+F.time.format(d):'';
+  if(!t.done&&(hasT?d<new Date():ds<td))return `<span class="late">متأخرة · ${F.short.format(d)}${time}</span>`;
+  if(ds===td)return 'اليوم'+time;if(ds===addDays(td,1))return 'غداً'+time;return F.short.format(d)+time;
+}
+function taskRow(t){
+  const pr=t.priority==='high'?' · <span class="prio-high">أولوية عالية</span>':t.priority==='low'?' · <span class="prio-low">منخفضة</span>':'';
+  return `<div class="row task ${t.done?'done':''}"><button class="chk" data-act="toggle-task" data-id="${t.id}" title="تم">${t.done?'✓':''}</button>
+  <div class="grow" data-act="open" data-id="${t.id}"><div class="t">${esc(t.title||'بدون عنوان')}</div><div class="sub">${dueInfo(t)}${pr}${t.remind?' · ⏰':''}${t.files?.length?' · 📎'+nf.format(t.files.length):''}</div></div></div>`;
+}
+function streak(h){let d=today();if(!h.log[d])d=addDays(d,-1);let n=0;while(h.log[d]){n++;d=addDays(d,-1)}return n}
+function habitRow(h){
+  const days=[...Array(7)].map((_,i)=>addDays(today(),i-6)),t=today();
+  return `<div class="row"><div class="grow" data-act="open" data-id="${h.id}"><div class="t">${esc(h.title)}</div><div class="sub">🔥 ${nf.format(streak(h))} يوم متتالي</div></div>
+  <div class="week">${days.map(d=>`<button class="day ${h.log[d]?'on':''} ${d===t?'today':''}" data-act="habit-day" data-id="${h.id}" data-d="${d}" title="${F.short.format(parseYmd(d))}">${F.wd.format(parseYmd(d))}</button>`).join('')}</div></div>`;
+}
+function noteCard(n){
+  return `<div class="card entry" data-act="open" data-id="${n.id}" data-color="${n.color||''}">${n.pinned?'<span style="float:left">📌</span>':''}
+  <div class="tt" dir="auto">${esc(n.title||'')}</div><div class="sn" dir="auto">${esc((n.body||'').slice(0,400))}</div>
+  ${n.tags?.length||n.files?.length?`<div class="tags">${(n.tags||[]).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}${n.files?.length?`<span class="tag">📎 ${nf.format(n.files.length)}</span>`:''}</div>`:''}</div>`;
+}
+
+/* --- اليوميات --- */
+function vDiary(){
+  const {y,m}=S.cal,first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),t=today();
+  const all=byType('diary'),map={};
+  all.forEach(d=>{(map[d.date]=map[d.date]||[]).push(d)});
+  const hm1=F.hijriMonth.format(first),hm2=F.hijriMonth.format(new Date(y,m,days));
+  let cells=[...Array(7)].map((_,i)=>`<div class="wd">${F.wd.format(new Date(2023,0,1+i))}</div>`).join('');
+  cells+='<div></div>'.repeat(first.getDay());
+  for(let d=1;d<=days;d++){const dt=new Date(y,m,d),k=ymd(dt),e=map[k];const mood=e&&e.find(x=>x.mood)?.mood;
+    cells+=`<button class="cal-d ${e?'has':''} ${k===t?'today':''}" data-act="diary-day" data-d="${k}" ${mood?`style="--m:var(--mood${mood})"`:''}><span class="n">${F.dayNum.format(dt)}</span><span class="hj">${F.hijriDay.format(dt)}</span></button>`}
+  const prefix=`${y}-${pad(m+1)}`,list=all.filter(d=>d.date.startsWith(prefix)).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+  return `<div class="grid2" style="align-items:start">
+  <section class="card"><div class="cal-head"><button class="icon" data-act="cal" data-d="-1" title="الشهر السابق">›</button>
+    <div class="ttl"><b>${F.month.format(first)}</b><span class="muted small">${hm1===hm2?hm1:hm1+' – '+hm2}</span></div>
+    <button class="icon" data-act="cal" data-d="1" title="الشهر التالي">‹</button></div>
+    <div class="cal">${cells}</div>
+    <div class="row-btns" style="justify-content:center;margin-top:.8rem"><button class="btn ghost" data-act="cal-today">اليوم</button><button class="btn primary" data-act="diary-today">✍️ يومية اليوم</button></div></section>
+  <section class="stack">${list.length?list.map(diaryCard).join(''):`<div class="card">${emptyBox('مفيش يوميات في الشهر ده. اضغط على أي يوم في التقويم عشان تكتب.')}</div>`}</section></div>`;
+}
+function diaryCard(d){
+  const dt=parseYmd(d.date);
+  return `<div class="card entry" data-act="open" data-id="${d.id}"><div class="d">${moodIcon(d.mood)} ${F.long.format(dt)} · ${F.hijri.format(dt)}</div>
+  ${d.title?`<div class="tt" dir="auto">${esc(d.title)}</div>`:''}<div class="sn" dir="auto">${esc((d.body||'').slice(0,300))}</div>
+  ${d.tags?.length||d.files?.length?`<div class="tags">${d.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}${d.files?.length?`<span class="tag">📎 ${nf.format(d.files.length)}</span>`:''}</div>`:''}</div>`;
+}
+
+/* --- الملاحظات --- */
+function vNotes(){
+  const notes=byType('note');const tags=[...new Set(notes.flatMap(n=>n.tags||[]))].sort();
+  if(S.noteTag&&!tags.includes(S.noteTag))S.noteTag=null;
+  const list=notes.filter(n=>!S.noteTag||(n.tags||[]).includes(S.noteTag)).sort((a,b)=>(b.pinned-a.pinned)||(b.updated-a.updated));
+  return `${tags.length?`<div class="chips"><button class="chip ${!S.noteTag?'on':''}" data-act="note-tag" data-t="">الكل</button>${tags.map(t=>`<button class="chip ${S.noteTag===t?'on':''}" data-act="note-tag" data-t="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
+  ${list.length?`<div class="notes">${list.map(noteCard).join('')}</div>`:`<div class="card">${emptyBox('مفيش ملاحظات لسه — أفكار، قوائم، روابط، أي حاجة.','data-act="new" data-t="note"','＋ ملاحظة جديدة')}</div>`}`;
+}
+
+/* --- المهام --- */
+function vTasks(){
+  const all=byType('task'),open=all.filter(t=>!t.done),done=all.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  const tabs=`<div class="tabs"><button class="${S.taskTab==='open'?'on':''}" data-act="task-tab" data-t="open">الحالية (${nf.format(open.length)})</button><button class="${S.taskTab==='done'?'on':''}" data-act="task-tab" data-t="done">المنجزة (${nf.format(done.length)})</button></div>`;
+  if(S.taskTab==='done')return tabs+`<section class="card">${done.length?done.map(taskRow).join(''):emptyBox('لسه مفيش مهام منجزة')}</section>`;
+  const td=today(),now=new Date(),g={late:[],today:[],soon:[],none:[]};
+  open.forEach(t=>{if(!t.due)g.none.push(t);else{const late=t.due.length>10?new Date(t.due)<now:t.due.slice(0,10)<td;
+    if(late)g.late.push(t);else if(t.due.slice(0,10)===td)g.today.push(t);else g.soon.push(t)}});
+  const srt=a=>a.sort((x,y)=>(x.due||'').localeCompare(y.due||'')||((x.priority==='high')?-1:0));
+  const sec=(k,n)=>g[k].length?`<div class="grp">${n} · ${nf.format(g[k].length)}</div>${srt(g[k]).map(taskRow).join('')}`:'';
+  return tabs+`<section class="card">${open.length?sec('late','⚠️ متأخرة')+sec('today','📅 اليوم')+sec('soon','🗓️ قادمة')+sec('none','📝 بدون موعد'):emptyBox('مفيش مهام حالية 🎉','data-act="new" data-t="task"','＋ مهمة جديدة')}</section>`;
+}
+
+/* --- الأهداف والعادات --- */
+function vGoals(){
+  const goals=byType('goal').sort((a,b)=>(a.target||'9').localeCompare(b.target||'9')),habits=byType('habit');
+  return `<div class="stack">
+  <section class="card"><div style="display:flex;align-items:center"><h3 class="grow">🔁 العادات اليومية</h3><button class="btn ghost" data-act="new" data-t="habit">＋ عادة</button></div>
+  ${habits.length?habits.map(habitRow).join(''):emptyBox('اضغط على أيام الأسبوع لتسجيل إنجاز العادة.')}</section>
+  <div style="display:flex;align-items:center"><h3 class="grow">🎯 الأهداف</h3><button class="btn ghost" data-act="new" data-t="goal">＋ هدف</button></div>
+  ${goals.length?`<div class="grid2">${goals.map(goalCard).join('')}</div>`:`<div class="card">${emptyBox('حدّد أهدافك وقسّمها لخطوات صغيرة وتابع التقدّم.')}</div>`}</div>`;
+}
+function goalCard(g){
+  const st=g.steps||[],dn=st.filter(s=>s.done).length,pc=st.length?Math.round(dn/st.length*100):0;
+  return `<div class="card"><div class="entry" data-act="open" data-id="${g.id}"><div class="tt" dir="auto">${esc(g.title||'هدف')}</div>
+  <div class="d">${g.target?'🗓️ الموعد: '+F.shortY.format(parseYmd(g.target)):'بدون موعد'} · ${st.length?`${nf.format(dn)} من ${nf.format(st.length)} خطوات`:'بدون خطوات'}</div></div>
+  <div class="bar"><i style="width:${pc}%"></i></div>
+  ${st.length?`<ul class="steps-v">${st.map((s,i)=>`<li class="${s.done?'d':''}" data-act="goal-step" data-id="${g.id}" data-i="${i}"><span>${s.done?'☑️':'⬜'}</span><span dir="auto">${esc(s.t)}</span></li>`).join('')}</ul>`:''}</div>`;
+}
+
+/* --- البحث --- */
+function vSearch(){
+  const q=S.search.trim().toLowerCase();
+  const res=items().filter(i=>[i.title,i.body,(i.tags||[]).join(' '),(i.steps||[]).map(s=>s.t).join(' ')].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
+  if(!res.length)return `<div class="card">${emptyBox('لا توجد نتائج')}</div>`;
+  return `<section class="card">${res.map(i=>{const b=(i.body||'');const k=b.toLowerCase().indexOf(q);const sn=k>=0?(k>30?'…':'')+b.slice(Math.max(0,k-30),k+90):b.slice(0,100);
+    return `<div class="row"><span class="badge res-type">${TYPES[i.type].i} ${TYPES[i.type].n}</span><div class="grow" data-act="open" data-id="${i.id}"><div class="t" dir="auto">${esc(i.title||(i.type==='diary'?F.short.format(parseYmd(i.date)):'بدون عنوان'))}</div><div class="sub" dir="auto">${esc(sn)}</div></div></div>`}).join('')}</section>`;
+}
+
+/* --- الإعدادات --- */
+function vSettings(){
+  const fsOK='showDirectoryPicker' in window,st=S.settings;
+  const perm=S.backupPerm==='granted'?'<span style="color:var(--ok)">● يعمل</span>':'<span class="late">● يحتاج تفعيل</span>';
+  const c=t=>nf.format(byType(t).length);
+  return `<div class="grid2" style="align-items:start">
+  <section class="card"><h3>🔒 الأمان</h3>
+    <label>القفل التلقائي بعد عدم الاستخدام<select id="setLock">${[[1,'دقيقة'],[5,'٥ دقائق'],[15,'١٥ دقيقة'],[30,'٣٠ دقيقة'],[0,'بدون قفل تلقائي']].map(o=>`<option value="${o[0]}" ${st.autoLock==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
+    <div class="row-btns" style="margin-top:.8rem"><button class="btn" data-act="change-pass">🔑 تغيير كلمة المرور</button><button class="btn" data-act="lock-now">🔒 قفل الآن</button></div>
+    <p class="muted small">كل المحتوى والمرفقات مشفّرة على الجهاز بـ AES‑256. محدش يقدر يقراها من غير كلمة المرور.</p>
+    <h3 style="margin-top:1rem">🎨 المظهر</h3>
+    <label>السمة<select id="setTheme">${[['auto','تلقائي حسب الجهاز'],['light','فاتح'],['dark','داكن']].map(o=>`<option value="${o[0]}" ${st.theme===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
+  </section>
+  ${vSyncCard()}
+  <section class="card"><h3>💾 النسخ الاحتياطي</h3>
+    ${fsOK?`<p>${S.backupDir?`مجلد النسخ التلقائي: <b>${esc(S.backupDir.name)}</b> ${perm}`:'اختار مجلد على جهازك (مثلاً <b>D:\\Personal\\تطبيق مذكرة شخصية</b>) وهيتحفظ فيه نسخة مشفّرة تلقائياً بعد كل تعديل، مع الاحتفاظ بآخر ١٤ يوم.'}</p>
+    <div class="row-btns"><button class="btn" data-act="pick-backup">📁 ${S.backupDir?'تغيير المجلد':'اختيار مجلد النسخ'}</button>${S.backupDir&&S.backupPerm!=='granted'?'<button class="btn primary" data-act="grant-backup">تفعيل الإذن</button>':''}${S.backupDir?'<button class="btn" data-act="backup-now">نسخ الآن</button>':''}</div>`
+    :`<p class="muted">المتصفح ده (زي الجوال) مش بيسمح بالحفظ التلقائي في مجلد — نزّل نسخة يدوية بانتظام، والتطبيق هيذكّرك كل ٧ أيام.</p>`}
+    <p class="muted small">آخر نسخة: ${st.lastBackup?F.dt.format(new Date(st.lastBackup)):'لا يوجد'}</p>
+    <div class="row-btns"><button class="btn" data-act="backup-download">⬇️ تنزيل نسخة</button><button class="btn" data-act="restore">⬆️ استعادة من نسخة</button></div>
+    <p class="muted small">النسخة مشفّرة بكلمة المرور الحالية. استخدمها كمان لنقل المذكرة من اللابتوب للجوال والعكس.</p>
+  </section>
+  <section class="card"><h3>📤 تصدير PDF / Word</h3>
+    <div class="form-grid">
+      <label>المحتوى<select id="exType"><option value="all">الكل</option><option value="diary">اليوميات</option><option value="note">الملاحظات</option><option value="task">المهام</option><option value="goal">الأهداف</option></select></label>
+      <label>من تاريخ<input type="date" id="exFrom"></label><label>إلى تاريخ<input type="date" id="exTo"></label>
+    </div>
+    <label class="chk-l"><input type="checkbox" id="exImg" checked> تضمين الصور في PDF</label>
+    <div class="row-btns" style="margin-top:.7rem"><button class="btn primary" data-act="export-pdf">📄 PDF</button><button class="btn" data-act="export-docx">📝 Word</button></div>
+    <p class="muted small">PDF: هتفتح نافذة الطباعة — اختار «حفظ كـ PDF». الملف المصدَّر غير مشفّر.</p>
+  </section>
+  <section class="card"><h3>📊 المحتوى</h3>
+    <div class="kv"><span>📔 اليوميات</span><b>${c('diary')}</b></div><div class="kv"><span>🗒️ الملاحظات</span><b>${c('note')}</b></div>
+    <div class="kv"><span>✅ المهام</span><b>${c('task')}</b></div><div class="kv"><span>🎯 الأهداف</span><b>${c('goal')}</b></div><div class="kv"><span>🔁 العادات</span><b>${c('habit')}</b></div>
+    <div class="kv"><span>💽 المساحة المستخدمة</span><b id="usage">…</b></div>
+    <div class="row-btns" style="margin-top:1rem"><button class="btn danger ghost" data-act="wipe">🗑️ مسح كل البيانات من هذا الجهاز</button></div>
+    <p class="muted small">📲 للتثبيت كتطبيق: من قائمة المتصفح اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>
+  </section></div>`;
+}
+async function fillSettingsAsync(){
+  $('#setLock').onchange=e=>{S.settings.autoLock=+e.target.value;saveSettings();toast('تم الحفظ')};
+  $('#setTheme').onchange=e=>{S.settings.theme=e.target.value;applyTheme();saveSettings()};
+  try{const e=await navigator.storage.estimate();$('#usage').textContent=fmtSize(e.usage||0)}catch{$('#usage').textContent='—'}
+}
+function applyTheme(){document.documentElement.dataset.theme=S.settings.theme||'auto'}
+
+/* ========= المحرر ========= */
+let ED=null;
+function openEditor(it,isNew=false){
+  ED={it:structuredClone(it),isNew,files:[...(it.files||[])],added:[],removed:[],dirty:isNew&&false};
+  const d=$('#editor');d.innerHTML=edHTML(ED.it,isNew);d.showModal();
+  const f=$('#edForm');f.addEventListener('input',()=>ED.dirty=true);f.addEventListener('change',()=>ED.dirty=true);
+  f.onsubmit=e=>{e.preventDefault();edSave()};
+  const fi=$('#edFile');if(fi)fi.onchange=async()=>{for(const file of fi.files){if(file.size>40*1048576){toast(`«${file.name}» أكبر من ٤٠ ميجا`,true);continue}
+    const id=await saveFile(file);ED.files.push(id);ED.added.push(id);ED.dirty=true}fi.value='';renderAtts()};
+  const rm=f.querySelector('[name=remind]');if(rm)rm.onchange=()=>{if(rm.checked&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()};
+  renderAtts();
+  if(isNew)setTimeout(()=>(f.querySelector(it.type==='diary'?'textarea':'.ed-title')||f).focus(),50);
+}
+function edHTML(it,isNew){
+  const t=it.type;let fields='';
+  if(t==='diary')fields=`<div class="fields"><label>التاريخ<input type="date" name="date" value="${it.date}"></label>
+    <div><span class="muted small">المزاج</span><div class="moods">${MOODS.map(m=>`<label class="mood" title="${m[2]}"><input type="radio" name="mood" value="${m[0]}" ${String(it.mood)===m[0]?'checked':''}><span>${m[1]}</span></label>`).join('')}</div></div></div>
+    <div class="muted small">${F.hijri.format(parseYmd(it.date))}</div>`;
+  if(t==='note')fields=`<div class="fields" style="align-items:center"><label class="chk-l"><input type="checkbox" name="pinned" ${it.pinned?'checked':''}> 📌 تثبيت في الرئيسية</label>
+    <div class="colors">${['','yellow','green','blue','pink'].map(c=>`<label title="لون"><input type="radio" name="color" value="${c}" ${it.color===c?'checked':''}><span style="background:${c?`var(--n-${c})`:'var(--surface)'}"></span></label>`).join('')}</div></div>`;
+  if(t==='task')fields=`<div class="fields"><label>الموعد<input type="datetime-local" name="due" value="${it.due&&it.due.length===10?it.due+'T09:00':it.due}"></label>
+    <label>الأولوية<select name="priority"><option value="high" ${it.priority==='high'?'selected':''}>عالية</option><option value="normal" ${it.priority==='normal'?'selected':''}>عادية</option><option value="low" ${it.priority==='low'?'selected':''}>منخفضة</option></select></label></div>
+    <div class="fields"><label class="chk-l"><input type="checkbox" name="remind" ${it.remind?'checked':''}> ⏰ نبّهني في الموعد</label><label class="chk-l"><input type="checkbox" name="done" ${it.done?'checked':''}> ✓ منجزة</label></div>`;
+  if(t==='goal')fields=`<div class="fields"><label>الموعد المستهدف<input type="date" name="target" value="${it.target||''}"></label></div>
+    <div><span class="muted small">الخطوات</span><div id="edSteps">${(it.steps||[]).map(stepRow).join('')}</div><button type="button" class="btn ghost" data-act="step-add">＋ خطوة</button></div>`;
+  if(t==='habit')fields=`<div class="sugs">${['📖 ورد القرآن','📿 أذكار الصباح والمساء','🚶 مشي ٣٠ دقيقة','📚 قراءة ٢٠ صفحة','💧 ٨ أكواب ماء','📵 ساعة بدون جوال'].map(s=>`<button type="button" class="chip" data-act="habit-sug">${s}</button>`).join('')}</div>`;
+  const ph={diary:'عنوان اليوم (اختياري)',note:'عنوان الملاحظة',task:'إيه المطلوب؟',goal:'الهدف',habit:'اسم العادة'}[t];
+  const bph={diary:'اكتب عن يومك… إيه اللي حصل؟ إيه اللي حسيت بيه؟ إيه اللي اتعلمته؟',note:'اكتب ملاحظتك…',task:'تفاصيل (اختياري)',goal:'ليه الهدف ده مهم؟ (اختياري)'}[t];
+  return `<form class="ed" id="edForm" autocomplete="off">
+  <div class="ed-head"><span class="pill">${TYPES[t].i} ${TYPES[t].n}</span><span class="grow"></span>${!isNew?`<span class="muted small">آخر تعديل ${F.dt.format(new Date(it.updated))}</span>`:''}<button type="button" class="icon" data-act="ed-close" title="إغلاق">✕</button></div>
+  <input class="ed-title" name="title" dir="auto" placeholder="${ph}" value="${esc(it.title)}">
+  ${fields}
+  ${t!=='habit'?`<textarea name="body" dir="auto" placeholder="${bph}">${esc(it.body)}</textarea>
+  <input name="tags" dir="auto" placeholder="🏷️ وسوم مفصولة بفاصلة: شغل، عائلة، أفكار" value="${esc((it.tags||[]).join('، '))}">
+  <div><div class="atts" id="edAtts"></div><label class="btn ghost" style="margin-top:.5rem;width:fit-content;cursor:pointer">📎 إرفاق صور أو ملفات<input type="file" id="edFile" multiple hidden></label></div>`:''}
+  <div class="ed-foot">${!isNew?'<button type="button" class="btn danger ghost" data-act="ed-del">🗑️ حذف</button>':''}<span class="grow"></span>
+  ${t!=='habit'?'<button type="button" class="btn ghost" data-act="ed-print">🖨️ حفظ وطباعة</button>':''}<button class="btn primary" type="submit">💾 حفظ</button></div></form>`;
+}
+const stepRow=s=>`<div class="step"><input type="checkbox" ${s.done?'checked':''}><input type="text" class="st" dir="auto" value="${esc(s.t)}" placeholder="خطوة"><button type="button" class="icon" data-act="step-del">✕</button></div>`;
+let attTok=0;
+async function renderAtts(){
+  const box=$('#edAtts');if(!box)return;const tok=++attTok;const out=[];
+  for(const id of ED.files){const m=await fileMeta(id);if(!m)continue;
+    if(m.type.startsWith('image/'))out.push(`<div class="att"><img alt="" data-act="att-open" data-fid="${id}" data-img="1"><button type="button" class="x" data-act="att-del" data-fid="${id}">✕</button></div>`);
+    else out.push(`<div class="att file" data-act="att-open" data-fid="${id}"><span>📄 ${esc(m.name)} <small class="muted">${fmtSize(m.size)}</small></span><button type="button" class="x" data-act="att-del" data-fid="${id}">✕</button></div>`)}
+  if(tok!==attTok)return;box.innerHTML=out.join('');
+  for(const img of $$('img[data-img]',box))fileURL(img.dataset.fid).then(u=>img.src=u);
+}
+const parseTags=s=>[...new Set(String(s||'').split(/[,،#\n]+/).map(x=>x.trim()).filter(Boolean))];
+function edCollect(){
+  const f=$('#edForm'),fd=new FormData(f),it=ED.it;
+  it.title=(fd.get('title')||'').trim();if(fd.has('body'))it.body=fd.get('body');if(fd.has('tags'))it.tags=parseTags(fd.get('tags'));
+  if(it.type==='diary'){it.date=fd.get('date')||today();it.mood=fd.get('mood')||''}
+  if(it.type==='note'){it.pinned=!!fd.get('pinned');it.color=fd.get('color')||''}
+  if(it.type==='task'){const due=fd.get('due')||'';if(due!==it.due)it.notified=false;it.due=due;it.priority=fd.get('priority')||'normal';it.remind=!!fd.get('remind');
+    const done=!!fd.get('done');if(done&&!it.done)it.doneAt=Date.now();it.done=done}
+  if(it.type==='goal'){it.target=fd.get('target')||'';it.steps=$$('#edSteps .step').map(r=>({t:r.querySelector('.st').value.trim(),done:r.querySelector('input[type=checkbox]').checked})).filter(s=>s.t)}
+  it.files=[...ED.files];return it;
+}
+async function edSave(silent=false){
+  const it=edCollect();
+  const empty=!it.title&&!(it.body||'').trim()&&!it.files.length&&!(it.type==='diary'&&it.mood)&&!(it.steps||[]).length;
+  if(empty||(it.type==='habit'&&!it.title)){if(!silent){toast('اكتب عنوان أو محتوى الأول',true);return false}await edDiscard();return false}
+  for(const id of ED.removed)await deleteFile(id);
+  await saveItem(it);ED.dirty=false;ED.added=[];ED.removed=[];
+  if(!silent){$('#editor').close();ED=null;render();toast('تم الحفظ ✓')}
+  return it;
+}
+async function edDiscard(){if(!ED)return;for(const id of ED.added)await deleteFile(id);ED=null}
+async function edClose(){
+  if(ED&&ED.dirty&&!confirm('فيه تعديلات مش محفوظة. تتجاهلها؟'))return;
+  await edDiscard();$('#editor').close();
+}
+$('#editor').addEventListener('cancel',e=>{e.preventDefault();edClose()});
+
+/* ========= التذكيرات ========= */
+async function notify(title,body){
+  toast('⏰ '+title);
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  try{const reg=await navigator.serviceWorker?.getRegistration();if(reg){reg.showNotification(title,{body,icon:'icons/icon-192.png',tag:title});return}}catch{}
+  try{new Notification(title,{body,icon:'icons/icon-192.png'})}catch{}
+}
+async function checkReminders(){
+  if(!Crypto.key)return;const now=Date.now();
+  for(const t of byType('task'))if(t.remind&&!t.done&&!t.notified&&t.due&&new Date(t.due).getTime()<=now){
+    await notify(t.title||'مهمة','حان موعد المهمة — مذكرتي');t.notified=true;await saveItem(t,false)}
+}
+
+/* ========= النسخ الاحتياطي والاستعادة ========= */
+async function buildBackup(){
+  const v=await DB.get('meta','vault'),its=await DB.all('items'),fs=await DB.all('files');
+  const data={app:'mudhakirati',version:1,created:new Date().toISOString(),
+    vault:vaultToJSON(v),
+    items:its.map(r=>({id:r.id,...encRec(r)})),files:fs.map(f=>({id:f.id,meta:encRec(f.meta),data:encRec(f.data)}))};
+  return new Blob([JSON.stringify(data)],{type:'application/json'});
+}
+let bkTimer=null,bkPending=false;
+function scheduleBackup(){bkPending=true;clearTimeout(bkTimer);bkTimer=setTimeout(doAutoBackup,45000)}
+function flushBackup(){if(bkPending){clearTimeout(bkTimer);doAutoBackup()}}
+async function doAutoBackup(manual=false){
+  if(!S.backupDir)return false;
+  try{S.backupPerm=await S.backupDir.queryPermission({mode:'readwrite'})}catch{S.backupPerm='prompt'}
+  if(S.backupPerm!=='granted'){if(manual)toast('لازم تفعيل الإذن لمجلد النسخ',true);return false}
+  try{
+    const name=`مذكرتي-نسخة-${today()}.json`;const fh=await S.backupDir.getFileHandle(name,{create:true});
+    const w=await fh.createWritable();await w.write(await buildBackup());await w.close();
+    const olds=[];for await(const [n,h] of S.backupDir.entries())if(h.kind==='file'&&/^مذكرتي-نسخة-\d{4}-\d\d-\d\d\.json$/.test(n))olds.push(n);
+    olds.sort();for(const n of olds.slice(0,-14))await S.backupDir.removeEntry(n);
+    bkPending=false;S.settings.lastBackup=Date.now();await saveSettings();if(manual)toast('تم حفظ النسخة في '+S.backupDir.name+' ✓');return true;
+  }catch(e){if(manual)toast('تعذّر حفظ النسخة: '+e.message,true);return false}
+}
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)}
+async function restoreFromFile(file){
+  let data;try{data=JSON.parse(await file.text())}catch{return toast('الملف غير صالح',true)}
+  if(data.app!=='mudhakirati'||!data.vault)return toast('الملف ده مش نسخة من «مذكرتي»',true);
+  const r=await askForm('🔑 كلمة مرور النسخة',[{name:'p',label:'كلمة المرور اللي كانت مستخدمة وقت عمل النسخة'}],'استعادة');if(!r)return;
+  const v=vaultFromJSON(data.vault);
+  const raw=await openVault(r.p,v);if(!raw)return toast('كلمة المرور غير صحيحة لهذه النسخة',true);raw.fill(0);
+  if(await DB.get('meta','vault')&&!confirm(`هيتم استبدال كل البيانات الحالية على الجهاز ده بمحتوى النسخة (${nf.format(data.items.length)} عنصر — ${F.dt.format(new Date(data.created))}). متابعة؟`))return;
+  if(Crypto.key){bkPending=false;await lock()}
+  await DB.clear('items');await DB.clear('files');
+  await DB.put('meta',v,'vault');await DB.put('meta',{},'tombs');
+  await DB.putMany('items',data.items.map(i=>({id:i.id,...decRec(i)})));
+  await DB.putMany('files',data.files.map(f=>({id:f.id,meta:decRec(f.meta),data:decRec(f.data)})));
+  await showLock();toast('تمت الاستعادة ✓ افتح بكلمة مرور النسخة');
+}
+$('#restoreFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restoreFromFile(f)};
+$('#restoreFromLock').onclick=()=>$('#restoreFile').click();
+
+function askForm(title,fields,okText='تأكيد'){
+  return new Promise(res=>{const d=$('#ask');let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+    d.innerHTML=`<form class="ask"><h3>${title}</h3>${fields.map(f=>`<label>${f.label}<input name="${f.name}" type="${f.type||'password'}" required autocomplete="off"></label>`).join('')}
+    <div class="ed-foot"><span class="grow"></span><button type="button" class="btn ghost" data-x>إلغاء</button><button class="btn primary">${okText}</button></div></form>`;
+    const f=d.querySelector('form');d.querySelector('[data-x]').onclick=()=>{d.close();fin(null)};
+    f.onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(f));d.close();fin(o)};
+    d.oncancel=()=>fin(null);d.showModal();setTimeout(()=>f.querySelector('input')?.focus(),50)});
+}
+
+/* ========= التصدير ========= */
+const PRIO={high:'عالية',normal:'عادية',low:'منخفضة'};
+function exportList(){
+  const type=$('#exType').value,from=$('#exFrom').value,to=$('#exTo').value;
+  return items().filter(i=>i.type!=='habit'&&(type==='all'||i.type===type)).filter(i=>{const d=itemDate(i);return(!from||d>=from)&&(!to||d<=to)})
+    .sort((a,b)=>itemDate(a).localeCompare(itemDate(b))||a.created-b.created);
+}
+async function exportData(it){
+  const d=parseYmd(itemDate(it)),meta=[];
+  meta.push(`${TYPES[it.type].i} ${TYPES[it.type].n} · ${F.long.format(d)} · ${F.hijri.format(d)}`);
+  if(it.mood)meta.push('المزاج: '+moodIcon(it.mood)+' '+MOODS.find(m=>m[0]===String(it.mood))[2]);
+  if(it.tags?.length)meta.push('الوسوم: '+it.tags.map(t=>'#'+t).join(' '));
+  const extra=[];
+  if(it.type==='task'){if(it.due)extra.push('الموعد: '+F.dt.format(new Date(it.due)));extra.push('الأولوية: '+PRIO[it.priority]);extra.push('الحالة: '+(it.done?'✓ منجزة':'لم تُنجز بعد'))}
+  if(it.type==='goal'){if(it.target)extra.push('الموعد المستهدف: '+F.shortY.format(parseYmd(it.target)));(it.steps||[]).forEach(s=>extra.push((s.done?'☑ ':'☐ ')+s.t))}
+  const files=[];for(const id of it.files||[]){const m=await fileMeta(id);if(m)files.push({id,...m})}
+  const title=it.title||(it.type==='diary'?'يومية '+F.short.format(d):TYPES[it.type].n);
+  return {title,meta,extra,body:it.body||'',files};
+}
+async function exportPDF(list,docTitle,withImg=true){
+  if(!list.length)return toast('مفيش محتوى في النطاق ده',true);
+  let h=`<h1>${esc(docTitle)}</h1><div class="pm">مذكرتي · تاريخ التصدير ${F.dt.format(new Date())} · ${nf.format(list.length)} عنصر</div>`;
+  for(const it of list){const x=await exportData(it);
+    h+=`<article><h2 dir="auto">${esc(x.title)}</h2><div class="pm" style="margin:0">${x.meta.map(esc).join(' · ')}</div>
+    ${x.extra.length?`<ul>${x.extra.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:''}${x.body?`<div class="body" dir="auto">${esc(x.body)}</div>`:''}`;
+    const imgs=x.files.filter(f=>f.type.startsWith('image/')),oth=x.files.filter(f=>!f.type.startsWith('image/')||!withImg);
+    if(withImg)for(const f of imgs)h+=`<img src="${await fileURL(f.id)}" alt="">`;
+    if(oth.length)h+=`<div class="pm">📎 مرفقات: ${oth.map(f=>esc(f.name)).join('، ')}</div>`;h+='</article>'}
+  const p=$('#print');p.innerHTML=h;
+  await Promise.all($$('img',p).map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+  const old=document.title;document.title=docTitle;
+  setTimeout(()=>{window.print();document.title=old},100);
+}
+addEventListener('afterprint',()=>{$('#print').innerHTML=''});
+
+// --- Word (.docx) بدون مكتبات خارجية ---
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files,mime){
+  const parts=[],central=[];let off=0;
+  for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nm,f.data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+sz}
+  const cs=central.reduce((s,a)=>s+a.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:mime});
+}
+const xesc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+function wP(text,{b=false,sz=24,color='',after=100}={}){
+  const ar=/[\u0600-\u06FF]/.test(text)||!/[A-Za-z]/.test(text);
+  return `<w:p><w:pPr>${ar?'<w:bidi/>':''}<w:spacing w:after="${after}" w:line="320" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${b?'<w:b/><w:bCs/>':''}${color?`<w:color w:val="${color}"/>`:''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>${ar?'<w:rtl/>':''}</w:rPr><w:t xml:space="preserve">${xesc(text)}</w:t></w:r></w:p>`;
+}
+async function exportDOCX(list,docTitle){
+  if(!list.length)return toast('مفيش محتوى في النطاق ده',true);
+  let body=wP(docTitle,{b:true,sz:40,color:'1F5C55',after:60})+wP(`مذكرتي · تاريخ التصدير ${F.dt.format(new Date())} · ${nf.format(list.length)} عنصر`,{sz:18,color:'777777',after:300});
+  for(const it of list){const x=await exportData(it);
+    body+=wP(x.title,{b:true,sz:30,color:'1F5C55',after:40});x.meta.forEach(m=>body+=wP(m,{sz:18,color:'777777',after:20}));
+    x.extra.forEach(e=>body+=wP('• '+e,{sz:22,after:20}));
+    if(x.body)x.body.split('\n').forEach(l=>body+=wP(l,{after:60}));
+    if(x.files.length)body+=wP('📎 مرفقات: '+x.files.map(f=>f.name).join('، '),{sz:18,color:'777777'});
+    body+=wP('──────────',{color:'BBBBBB',after:200})}
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>`;
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const blob=zipStore([{name:'[Content_Types].xml',data:enc.encode(ct)},{name:'_rels/.rels',data:enc.encode(rels)},{name:'word/document.xml',data:enc.encode(doc)}],'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  download(blob,`${docTitle.replace(/[\\/:*?"<>|]/g,'-')}.docx`);toast('تم تصدير ملف Word ✓');
+}
+function exportTitle(){const t=$('#exType').value,f=$('#exFrom').value,to=$('#exTo').value;
+  let s='مذكرتي — '+({all:'كل المحتوى',diary:'اليوميات',note:'الملاحظات',task:'المهام',goal:'الأهداف'})[t];
+  if(f||to)s+=` (${f?F.shortY.format(parseYmd(f)):'البداية'} – ${to?F.shortY.format(parseYmd(to)):'اليوم'})`;return s}
+
+/* ========= المزامنة بين الأجهزة (Firebase — محتوى مشفّر بالكامل) ========= */
+const FB=(()=>{try{return localStorage.getItem('mzFb')}catch{return null}})()||'https://sohba-52557-default-rtdb.firebaseio.com';
+const VAPID_PUB='BEX-R_TqwJf1dmgtfhwkQwCHCapAJ3wjjqDd3hD5_4zCtmEi39-exnp_9O3MCQUUjP80bphcVSYSxLA3spyqSBc';
+const Sync={busy:false,again:false,lastTry:0,
+  on(){return !!S.settings.syncCode},
+  async req(path,method='GET',body){
+    const r=await fetch(`${FB}/mz/${encodeURIComponent(S.settings.syncCode)}${path}.json`,{method,cache:'no-store',
+      headers:body!==undefined?{'Content-Type':'application/json'}:undefined,body:body!==undefined?JSON.stringify(body):undefined});
+    if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+};
+const genCode=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(20));return [...r].map(x=>a[x%a.length]).join('').replace(/(.{5})(?=.)/g,'$1-')};
+const mask=c=>c.slice(0,5)+'-•••••-•••••-'+c.slice(-5);
+let syncT=null,syncPend=false;
+function scheduleSync(){if(!Sync.on())return;syncPend=true;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),4000)}
+function setSyncUI(state,msg=''){
+  if(state!==undefined)S.sync={state,msg};const b=$('#syncBtn');if(!b)return;b.hidden=!Sync.on();
+  b.textContent={busy:'🔄',err:'⚠️'}[S.sync.state]||'☁️';
+  b.title=S.sync.state==='err'?'مشكلة في المزامنة: '+S.sync.msg:S.settings.lastSync?'آخر مزامنة '+F.dt.format(new Date(S.settings.lastSync)):'مزامنة';
+}
+function dueSummary(){
+  return {tasks:byType('task').filter(t=>!t.done&&t.due).map(t=>t.due),
+    goals:byType('goal').filter(g=>g.target&&!(g.steps?.length&&g.steps.every(s=>s.done))).map(g=>g.target),at:Date.now()};
+}
+async function syncNow(manual=false){
+  if(!Sync.on()||!Crypto.key)return;
+  if(Sync.busy){Sync.again=true;return}
+  Sync.busy=true;Sync.lastTry=Date.now();syncPend=false;clearTimeout(syncT);setSyncUI('busy');let changed=false;
+  const R=(p,m,b)=>Sync.req(p,m,b);
+  try{
+    // ١) مفتاح التشفير المشترك
+    const lv=await DB.get('meta','vault'),rv=await R('/vault');
+    if(!rv)await R('/vault','PUT',vaultToJSON(lv));
+    else if(rv.kid!==S.kid)throw Object.assign(new Error('kid'),{code:'kid'});
+    else if((rv.upd||1)>(lv.upd||1)){await DB.put('meta',vaultFromJSON(rv),'vault');toast('🔑 كلمة المرور اتغيّرت من جهاز تاني — استخدمها في الفتح الجاي')}
+    else if((lv.upd||1)>(rv.upd||1))await R('/vault','PUT',vaultToJSON(lv));
+    // ٢) مقارنة العناصر (الأحدث يكسب)
+    const ridx=await R('/idx')||{},tombs=await DB.get('meta','tombs')||{};
+    const pull=[],push=[],delLocal=[],tombPush=[];
+    for(const it of S.items.values()){const r=ridx[it.id];
+      if(r==null||Math.abs(r)<it.updated)push.push(it.id);else if(Math.abs(r)>it.updated)(r>0?pull:delLocal).push(it.id)}
+    for(const [id,u] of Object.entries(tombs)){if(S.items.has(id))continue;const r=ridx[id];
+      if(r==null||Math.abs(r)<u)tombPush.push([id,u]);else if(r>0&&r>u){pull.push(id);delete tombs[id]}}
+    for(const [id,r] of Object.entries(ridx))if(r>0&&!S.items.has(id)&&!tombs[id]&&!pull.includes(id))pull.push(id);
+    if(pull.length){const all=pull.length>15?(await R('/items')||{}):null;
+      for(const id of pull){const rec=all?all[id]:await R('/items/'+id);if(!rec)continue;const d=decRec(rec);
+        try{const it=await Crypto.decJSON(d);await DB.put('items',{id,...d});S.items.set(id,it);changed=true}catch{}}}
+    for(const id of delLocal){const it=S.items.get(id);for(const f of it.files||[])await deleteFile(f);S.items.delete(id);await DB.del('items',id);tombs[id]=Math.abs(ridx[id]);changed=true}
+    await DB.put('meta',tombs,'tombs');
+    // ٣) رفع المرفقات الناقصة
+    const fidx=await R('/fidx')||{},localF=new Set(await DB.keys('files')),need=new Set();
+    for(const it of S.items.values())(it.files||[]).forEach(f=>need.add(f));
+    for(const f of need)if(localF.has(f)&&!fidx[f]){const r=await DB.get('files',f);if(r.data.ct.length>7.5*1048576)continue;
+      await R('/files/'+f,'PUT',{meta:encRec(r.meta),data:encRec(r.data)});await R('/fidx/'+f,'PUT',Date.now())}
+    // ٤) رفع العناصر والحذف
+    let batch={},bsz=0;const flush=async()=>{if(Object.keys(batch).length){await R('','PATCH',batch);batch={};bsz=0}};
+    for(const id of push){const rec=await DB.get('items',id);if(!rec)continue;const e=encRec(rec);
+      batch['items/'+id]=e;batch['idx/'+id]=S.items.get(id).updated;bsz+=e.ct.length;if(bsz>2e6)await flush()}
+    for(const [id,u] of tombPush){batch['items/'+id]=null;batch['idx/'+id]=-u}
+    await flush();
+    // ٥) تنزيل المرفقات الناقصة
+    for(const f of need)if(!localF.has(f)&&fidx[f]){const r=await R('/files/'+f);if(r){await DB.put('files',{id:f,meta:decRec(r.meta),data:decRec(r.data)});changed=true}}
+    // ٦) تنظيف المرفقات المحذوفة (بعد يوم)
+    const orph={},day=Date.now()-864e5;for(const [f,t] of Object.entries(fidx))if(!need.has(f)&&t<day){orph['files/'+f]=null;orph['fidx/'+f]=null}
+    if(Object.keys(orph).length)await R('','PATCH',orph);
+    // ٧) ملخّص المواعيد للتذكير اليومي (تواريخ فقط، بدون عناوين)
+    await R('/due','PUT',dueSummary());
+    S.settings.lastSync=Date.now();await saveSettings();setSyncUI('ok');if(manual)toast('تمت المزامنة ✓');
+  }catch(e){
+    const msg=e.code==='kid'?'الجهاز ده مربوط بمذكرة تانية — اربطه من جديد من الإعدادات':navigator.onLine===false?'مفيش إنترنت — هتتزامن لما يرجع':'تعذّر الاتصال ('+e.message+')';
+    setSyncUI('err',msg);if(manual)toast(msg,true);
+  }finally{
+    Sync.busy=false;if(changed&&!$('#editor').open)render();if(S.view==='settings'&&!$('#editor').open&&!changed&&manual)render();
+    if(Sync.again){Sync.again=false;setTimeout(()=>syncNow(),500)}
+  }
+}
+async function rekey(newRaw){
+  const oldKey=Crypto.key,newKey=await Crypto.importRaw(newRaw),out=[],fout=[];
+  for(const r of await DB.all('items')){try{const e=await Crypto.encBytes(await Crypto.decBytes(r,oldKey),newKey);out.push({id:r.id,iv:e.iv,ct:e.ct})}catch{}}
+  for(const f of await DB.all('files')){try{fout.push({id:f.id,meta:await Crypto.encBytes(await Crypto.decBytes(f.meta,oldKey),newKey),data:await Crypto.encBytes(await Crypto.decBytes(f.data,oldKey),newKey)})}catch{}}
+  await DB.putMany('items',out);await DB.putMany('files',fout);Crypto.key=newKey;
+}
+async function syncConnect(code){
+  code=String(code||'').trim();
+  if(!/^[A-Za-z0-9_-]{12,}$/.test(code))return toast('الرمز لازم يكون ١٢ حرف على الأقل (حروف إنجليزية وأرقام و -)',true);
+  S.settings.syncCode=code;let rv;
+  try{rv=await Sync.req('/vault')}catch(e){S.settings.syncCode='';return toast('تعذّر الاتصال: '+e.message,true)}
+  if(rv&&rv.kid!==S.kid){
+    const r=await askForm('🔑 ربط الجهاز ده بمذكرتك',[{name:'p',label:'كلمة مرور المذكرة على الجهاز التاني (بعد الربط هتفتح بيها الجهاز ده كمان)'}],'ربط');
+    if(!r){S.settings.syncCode='';return}
+    const v=vaultFromJSON(rv),raw=await openVault(r.p,v);if(!raw){S.settings.syncCode='';return toast('كلمة المرور غير صحيحة',true)}
+    toast('جارٍ تجهيز الجهاز…');S.kid=await kidOf(raw);await rekey(raw);raw.fill(0);await DB.put('meta',v,'vault');
+  }
+  if(!S.settings.deviceId)S.settings.deviceId=uid();
+  await saveSettings();setSyncUI();await syncNow(true);render();
+}
+function vSyncCard(){
+  const st=S.settings,pushOK='PushManager' in window&&'serviceWorker' in navigator&&location.protocol==='https:';
+  if(!Sync.on())return `<section class="card"><h3>☁️ المزامنة بين أجهزتك</h3>
+    <p class="muted small">يوميات وملاحظات ومهام ومرفقات تتزامن بين اللابتوب والجوال. كل حاجة بتترفع مشفّرة بكلمة مرورك — محدش يقدر يقراها.</p>
+    <div class="sync-row"><label>رمز المزامنة<input id="syncCode" dir="ltr" placeholder="الصق الرمز أو ولّد واحد جديد" autocomplete="off"></label>
+    <button class="btn ghost" data-act="sync-gen">🎲 توليد</button><button class="btn primary" data-act="sync-connect">اتصال</button></div>
+    <p class="muted small">أول جهاز: ولّد رمز واضغط اتصال. باقي الأجهزة: الصق نفس الرمز واضغط اتصال.</p></section>`;
+  const s=S.sync;
+  return `<section class="card"><h3>☁️ المزامنة بين أجهزتك</h3>
+    <p>الحالة: ${s.state==='err'?`<span class="late">⚠️ ${esc(s.msg)}</span>`:s.state==='busy'?'🔄 جارٍ المزامنة…':'<span class="ok-t">● متصلة</span>'}<br>
+    <span class="muted small">آخر مزامنة: ${st.lastSync?F.dt.format(new Date(st.lastSync)):'—'}</span></p>
+    <p class="small">رمز المزامنة: <span class="code" id="codeTxt">${mask(st.syncCode)}</span> <button class="icon" data-act="sync-show" title="إظهار">👁️</button><button class="icon" data-act="sync-copy" title="نسخ">📋</button></p>
+    <div class="row-btns"><button class="btn" data-act="sync-now">🔄 مزامنة الآن</button><button class="btn ghost danger" data-act="sync-off">إيقاف على هذا الجهاز</button></div>
+    <h3 style="margin-top:1rem">🔔 التذكير اليومي (١١ صباحاً)</h3>
+    <p class="muted small">إشعار على الجهاز ده كل يوم الساعة ١١ الصبح — بس لو عندك مهام النهارده أو متأخرة أو هدف موعده جه. يوصل حتى لو التطبيق مقفول.</p>
+    ${!pushOK?'<p class="muted small">⚠️ متاح بعد تثبيت التطبيق من رابطه على الإنترنت (https).</p>':st.pushOn?'<div class="row-btns"><span class="ok-t">● مفعّل على الجهاز ده</span><button class="btn ghost" data-act="push-off">إيقاف</button></div>':'<button class="btn primary" data-act="push-on">🔔 تفعيل التذكير على الجهاز ده</button>'}
+  </section>`;
+}
+const urlB64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return ub64(s)};
+async function pushEnable(){
+  if(!Sync.on())return toast('فعّل المزامنة الأول',true);
+  if(!('PushManager' in window)||location.protocol!=='https:')return toast('ثبّت التطبيق من رابطه (https) عشان الإشعارات تشتغل',true);
+  if(await Notification.requestPermission()!=='granted')return toast('لازم تسمح للتطبيق بالإشعارات',true);
+  try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64(VAPID_PUB)});
+    if(!S.settings.deviceId)S.settings.deviceId=uid();
+    await Sync.req('/push/'+S.settings.deviceId,'PUT',{...sub.toJSON(),dev:/Android|iPhone/.test(navigator.userAgent)?'جوال':'كمبيوتر',at:Date.now()});
+    S.settings.pushOn=true;await saveSettings();toast('✓ هيوصلك تذكير الساعة ١١ الصبح لما يكون فيه حاجة');render();
+  }catch(e){toast('تعذّر تفعيل الإشعارات: '+e.message,true)}
+}
+async function pushDisable(quiet){
+  try{const reg=await navigator.serviceWorker?.getRegistration();const s=await reg?.pushManager.getSubscription();await s?.unsubscribe()}catch{}
+  try{if(S.settings.deviceId)await Sync.req('/push/'+S.settings.deviceId,'DELETE')}catch{}
+  S.settings.pushOn=false;await saveSettings();if(!quiet){toast('تم إيقاف التذكير');render()}
+}
+
+/* ========= القائمة «جديد» ========= */
+function showNewMenu(btn){
+  const m=$('#newMenu');if(!m.hidden){m.hidden=true;return}
+  m.innerHTML=['diary','note','task','goal','habit'].map(t=>`<button data-act="new" data-t="${t}"><span>${TYPES[t].i}</span>${TYPES[t].n} جديدة</button>`).join('').replace('هدف جديدة','هدف جديد');
+  m.hidden=false;const r=btn.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;
+  let left=Math.min(Math.max(8,r.left),innerWidth-mw-8),top=r.bottom+6;if(top+mh>innerHeight-8)top=r.top-mh-6;
+  m.style.left=left+'px';m.style.top=top+'px';
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#newMenu,[data-act=new-menu]'))$('#newMenu').hidden=true},true);
+
+/* ========= الأوامر (تفويض الأحداث) ========= */
+function diaryForDay(d){const e=byType('diary').filter(x=>x.date===d).sort((a,b)=>a.created-b.created)[0];e?openEditor(e):openEditor(newItem('diary',{date:d}),true)}
+const ACT={
+  'nav':a=>{S.view=a.dataset.v;S.search='';$('#q').value='';render();scrollTo(0,0)},
+  'new-menu':a=>showNewMenu(a),
+  'new':a=>{$('#newMenu').hidden=true;const t=a.dataset.t;t==='diary'?diaryForDay(today()):openEditor(newItem(t),true)},
+  'open':a=>{const it=S.items.get(a.dataset.id);if(it)openEditor(it)},
+  'diary-today':()=>diaryForDay(today()),
+  'diary-day':a=>diaryForDay(a.dataset.d),
+  'cal':a=>{let {y,m}=S.cal;m+=+a.dataset.d;if(m<0){m=11;y--}if(m>11){m=0;y++}S.cal={y,m};render()},
+  'cal-today':()=>{const d=new Date();S.cal={y:d.getFullYear(),m:d.getMonth()};render()},
+  'toggle-task':async a=>{const t=S.items.get(a.dataset.id);t.done=!t.done;t.doneAt=t.done?Date.now():0;await saveItem(t);render();if(t.done)toast('أحسنت! ✓')},
+  'habit-day':async a=>{const h=S.items.get(a.dataset.id),d=a.dataset.d;if(h.log[d])delete h.log[d];else h.log[d]=true;await saveItem(h);render()},
+  'goal-step':async a=>{const g=S.items.get(a.dataset.id),s=g.steps[+a.dataset.i];s.done=!s.done;await saveItem(g);render();if(g.steps.every(x=>x.done))toast('🎉 مبروك! الهدف اكتمل')},
+  'note-tag':a=>{S.noteTag=a.dataset.t||null;render()},
+  'task-tab':a=>{S.taskTab=a.dataset.t;render()},
+  'ed-close':()=>edClose(),
+  'ed-del':async()=>{if(!confirm('حذف العنصر ده نهائياً؟'))return;const orig=S.items.get(ED.it.id);for(const id of ED.added)await deleteFile(id);if(orig)await deleteItem(orig);ED=null;$('#editor').close();render();toast('تم الحذف')},
+  'ed-print':async()=>{const it=await edSave();if(it)exportPDF([it],it.title||TYPES[it.type].n)},
+  'step-add':()=>{$('#edSteps').insertAdjacentHTML('beforeend',stepRow({t:'',done:false}));$('#edSteps .step:last-child .st').focus();ED.dirty=true},
+  'step-del':a=>{a.closest('.step').remove();ED.dirty=true},
+  'habit-sug':a=>{const i=$('#edForm [name=title]');i.value=a.textContent;ED.dirty=true},
+  'att-del':(a,e)=>{e.stopPropagation();ED.files=ED.files.filter(x=>x!==a.dataset.fid);if(ED.added.includes(a.dataset.fid)){ED.added=ED.added.filter(x=>x!==a.dataset.fid);deleteFile(a.dataset.fid)}else ED.removed.push(a.dataset.fid);ED.dirty=true;renderAtts()},
+  'att-open':async a=>{const id=a.dataset.fid,m=await fileMeta(id),u=await fileURL(id);
+    if(m.type.startsWith('image/')){$('#lb img').src=u;$('#lb').showModal()}else{const x=document.createElement('a');x.href=u;x.download=m.name;x.click()}},
+  'lb-close':()=>$('#lb').close(),
+  'lock-now':()=>lock(),
+  'change-pass':async()=>{
+    const r=await askForm('🔑 تغيير كلمة المرور',[{name:'o',label:'كلمة المرور الحالية'},{name:'n',label:'كلمة المرور الجديدة'},{name:'c',label:'تأكيد الجديدة'}],'تغيير');if(!r)return;
+    if(r.n.length<6)return toast('كلمة المرور الجديدة قصيرة (٦ على الأقل)',true);if(r.n!==r.c)return toast('التأكيد غير مطابق',true);
+    const raw=await openVault(r.o);if(!raw)return toast('كلمة المرور الحالية غير صحيحة',true);
+    const salt=crypto.getRandomValues(new Uint8Array(16)),kek=await Crypto.derive(r.n,salt,ITER),wrapped=await Crypto.encBytes(raw,kek);raw.fill(0);
+    await DB.put('meta',{v:1,salt,iter:ITER,wrapped,kid:S.kid,upd:Date.now()},'vault');scheduleBackup();syncNow();toast(Sync.on()?'تم تغيير كلمة المرور ✓ وهتتطبق على كل أجهزتك المتزامنة':'تم تغيير كلمة المرور ✓')},
+  'pick-backup':async()=>{try{const d=await showDirectoryPicker({id:'mudhakirati',mode:'readwrite'});S.backupDir=d;S.backupPerm='granted';await DB.put('meta',d,'backupDir');await doAutoBackup(true);render()}catch(e){if(e.name!=='AbortError')toast('تعذّر اختيار المجلد',true)}},
+  'grant-backup':async()=>{try{S.backupPerm=await S.backupDir.requestPermission({mode:'readwrite'});if(S.backupPerm==='granted')await doAutoBackup(true)}catch{}render()},
+  'backup-now':()=>doAutoBackup(true).then(render),
+  'backup-download':async()=>{download(await buildBackup(),`مذكرتي-نسخة-${today()}.json`);S.settings.lastBackup=Date.now();await saveSettings();toast('تم تنزيل النسخة ✓');render()},
+  'restore':()=>$('#restoreFile').click(),
+  'quick-backup':async()=>{if(S.backupDir&&S.backupPerm==='granted'){await doAutoBackup(true);return render()}ACT['backup-download']()},
+  'sync-now':()=>{if(!Sync.on()){S.view='settings';render();return}syncNow(true)},
+  'sync-gen':()=>{$('#syncCode').value=genCode()},
+  'sync-connect':()=>syncConnect($('#syncCode').value),
+  'sync-copy':()=>{navigator.clipboard?.writeText(S.settings.syncCode).then(()=>toast('تم نسخ الرمز ✓'),()=>toast('انسخه يدوياً',true))},
+  'sync-show':a=>{const c=$('#codeTxt');c.textContent=c.textContent.includes('•')?S.settings.syncCode:mask(S.settings.syncCode)},
+  'sync-off':async()=>{if(!confirm('إيقاف المزامنة على الجهاز ده؟ بياناتك هتفضل موجودة عليه.'))return;if(S.settings.pushOn)await pushDisable(true);S.settings.syncCode='';await saveSettings();setSyncUI();render()},
+  'push-on':()=>pushEnable(),
+  'push-off':()=>pushDisable(),
+  'export-pdf':()=>exportPDF(exportList(),exportTitle(),$('#exImg').checked),
+  'export-docx':()=>exportDOCX(exportList(),exportTitle()),
+  'wipe':async()=>{if(prompt('هيتم مسح كل المذكرة من الجهاز ده نهائياً. اكتب كلمة «حذف» للتأكيد:')!=='حذف')return;
+    DB.db.close();await new Promise(r=>{const q=indexedDB.deleteDatabase('mudhakirati');q.onsuccess=q.onerror=q.onblocked=r});location.reload()}
+};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const fn=ACT[a.dataset.act];if(fn)fn(a,e)});
+$('#q').addEventListener('input',e=>{S.search=e.target.value.trim();render()});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'&&$('#editor').open){e.preventDefault();edSave()}});
+
+/* ========= التشغيل ========= */
+(async()=>{
+  try{await DB.open()}catch(e){document.body.innerHTML='<p style="padding:2rem">المتصفح ده لا يدعم التخزين المحلي. افتح التطبيق في Chrome أو Edge.</p>';return}
+  if(!window.crypto?.subtle){document.body.innerHTML='<p style="padding:2rem">التشفير غير متاح هنا. افتح التطبيق عبر https أو كملف محلي في Chrome/Edge.</p>';return}
+  S.settings=Object.assign(S.settings,await DB.get('meta','settings')||{});applyTheme();
+  try{S.backupDir=await DB.get('meta','backupDir')||null}catch{S.backupDir=null}
+  if(S.backupDir){try{S.backupPerm=await S.backupDir.queryPermission({mode:'readwrite'})}catch{S.backupPerm='prompt'}}
+  navigator.storage?.persist?.().catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  showLock();
+})();
+</script>
+</body>
+</html>
