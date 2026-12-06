@@ -1,0 +1,35 @@
+name: التذكير اليومي (11 صباحاً بتوقيت الرياض)
+
+on:
+  schedule:
+    - cron: '40 7 * * *'   # 07:40 UTC — السكربت ينتظر لحد 08:00 UTC = 11:00 الرياض
+  workflow_dispatch:        # تشغيل يدوي = إشعار تجربة فوري
+
+permissions:
+  contents: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-audit --no-fund web-push@3
+      - name: إرسال التذكير لو فيه مهام
+        run: node .github/scripts/daily-reminder.mjs
+        env:
+          MZ_CODE: ${{ secrets.MZ_CODE }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+      - name: إبقاء الجدولة شغّالة (GitHub يوقفها بعد 60 يوم بدون نشاط)
+        run: |
+          last=$(git log -1 --format=%ct); now=$(date +%s)
+          if [ $(( (now - last) / 86400 )) -ge 45 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "keepalive: الحفاظ على التذكير اليومي"
+            git push
+          fi
