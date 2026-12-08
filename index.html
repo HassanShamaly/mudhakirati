@@ -229,6 +229,8 @@ dialog::backdrop{background:rgba(20,18,14,.45);backdrop-filter:blur(2px)}
 .cell.hid{color:var(--muted);letter-spacing:1px}
 .cell.flash{background:var(--ok);color:#fff}
 .ract{white-space:nowrap;width:1%}
+.dh{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:1.05rem}
+.itbl tr.dragging td{background:var(--pri-soft)!important}.itbl tr.dragging{opacity:.85;box-shadow:0 4px 18px rgba(0,0,0,.15)}
 .addbar{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
 @media (max-width:820px){
   .itbl thead{display:none}
@@ -817,7 +819,7 @@ function edCollect(){
     const done=!!fd.get('done');if(done&&!it.done)it.doneAt=Date.now();it.done=done}
   if(it.type==='goal'){it.target=fd.get('target')||'';it.steps=$$('#edSteps .step').map(r=>({t:r.querySelector('.st').value.trim(),done:r.querySelector('input[type=checkbox]').checked})).filter(s=>s.t)}
   if(it.type==='info'){it.group=fd.get('group')||'other';it.exp=fd.get('exp')||'';
-    it.fields=$$('#edFields .frow').map(r=>({k:r.querySelector('.fk-i').value.trim(),v:r.querySelector('.fv-i').value.trim(),s:r.querySelector('.fs').checked})).filter(f=>f.k||f.v)}
+    const oldF=it.fields||[];it.fields=$$('#edFields .frow').map(r=>{const k=r.querySelector('.fk-i').value.trim(),o=oldF.find(x=>x.k===k);const f={k,v:r.querySelector('.fv-i').value.trim(),s:r.querySelector('.fs').checked};if(o&&o.ord!=null)f.ord=o.ord;return f}).filter(f=>f.k||f.v)}
   it.files=[...ED.files];return it;
 }
 async function edSave(silent=false){
@@ -1170,16 +1172,17 @@ function infoTables(){
     if(c.group==='docs'){T.ids.push({id:c.id,card:c.id,cells:{doc:c.title||'وثيقة',owner:take(c,/صاحب|الاسم/),num:take(c,/رقم|الرقم/),exp:take(c,/انتهاء/)||c.exp||'',issuer:take(c,/الجهة|جهة/)}});continue}
     c.fields.forEach((f,i)=>{if(used.has(c.id+':'+i)||!/رقم الإقامة|رقم الهوية|رقم الجواز|رقم السجل|رقم الحدود/.test(f.k))return;mark(c,i);
       let exp='';if(/جواز/.test(f.k)){const j=c.fields.findIndex(x=>/انتهاء الجواز/.test(x.k));if(j>=0){exp=c.fields[j].v;mark(c,j)}const k2=c.fields.findIndex(x=>/جهة إصدار الجواز|إصدار الجواز/.test(x.k));}
-      T.ids.push({id:c.id+':'+i,card:c.id,cells:{doc:f.k.replace(/^رقم\s*/,''),owner:nameOf(c),num:f.v,exp,issuer:''}})})}
+      T.ids.push({id:c.id+':'+i,card:c.id,fi:[i,c.fields.findIndex(x=>/انتهاء الجواز/.test(x.k)&&/جواز/.test(f.k))],cells:{doc:f.k.replace(/^رقم\s*/,''),owner:nameOf(c),num:f.v,exp,issuer:''}})})}
   for(const c of cards)c.fields.forEach((f,i)=>{const key=c.id+':'+i;if(used.has(key))return;
     if(EMAIL_RE.test(String(f.v).trim())){mark(c,i);const u=c.fields.findIndex((x,j)=>!used.has(c.id+':'+j)&&/اسم المستخدم|username/i.test(x.k));const user=u>=0?c.fields[u].v:'';mark(c,u);
       const sv=c.fields.findIndex((x,j)=>!used.has(c.id+':'+j)&&/الخدمة|الموقع/.test(x.k));const svc=sv>=0?c.fields[sv].v:'';mark(c,sv);
-      T.email.push({id:key,card:c.id,cells:{email:f.v,desc:svc||(c.title&&!/أرقامي|بياناتي|إيميلاتي/.test(c.title)?c.title:f.k),user}})}
-    else if(PHONE_K.test(f.k)){mark(c,i);T.phone.push({id:key,card:c.id,cells:{num:f.v,desc:f.k.replace(/^(الجوال|جوال|هاتف)\s*/,'')||c.title||f.k}})}
-    else if(ADDR_K.test(f.k)){mark(c,i);T.addr.push({id:key,card:c.id,cells:{k:f.k,v:f.v}})}});
+      T.email.push({id:key,card:c.id,fi:[i,u,sv],cells:{email:f.v,desc:svc||(c.title&&!/أرقامي|بياناتي|إيميلاتي/.test(c.title)?c.title:f.k),user}})}
+    else if(PHONE_K.test(f.k)){mark(c,i);T.phone.push({id:key,card:c.id,fi:[i],cells:{num:f.v,desc:f.k.replace(/^(الجوال|جوال|هاتف)\s*/,'')||c.title||f.k}})}
+    else if(ADDR_K.test(f.k)){mark(c,i);T.addr.push({id:key,card:c.id,fi:[i],cells:{k:f.k,v:f.v}})}});
   for(const c of cards)c.fields.forEach((f,i)=>{const key=c.id+':'+i;if(used.has(key))return;
-    if(c.group==='personal')T.me.push({id:key,card:c.id,cells:{k:f.k,v:f.v},sens:f.s});
-    else T.other.push({id:key,card:c.id,cells:{card:c.title||'',k:f.k,v:f.v},sens:f.s})});
+    if(c.group==='personal')T.me.push({id:key,card:c.id,fi:[i],cells:{k:f.k,v:f.v},sens:f.s});
+    else T.other.push({id:key,card:c.id,fi:[i],cells:{card:c.title||'',k:f.k,v:f.v},sens:f.s})});
+  for(const k in T){T[k].forEach((r,d)=>{const c=S.items.get(r.card),f=r.fi&&c&&c.fields[r.fi[0]],o=r.fi?f&&f.ord:c&&c.ord;r._o=o==null?1e6+d:o});T[k].sort((a,b)=>a._o-b._o)}
   return T;
 }
 function vInfo(){
@@ -1194,11 +1197,11 @@ function vInfo(){
     const body=rows.length?rows.map((r,ri)=>{const rev=S.reveal.has('t:'+r.id);let anySec=false;
       const tds=cols.map(c=>{const v=String(r.cells[c[0]]||'');const sec=!!v&&(!!c[2]||(c[0]==='v'&&r.sens));if(sec)anySec=true;const show=!sec||rev;
         return `<td data-l="${c[1]}">${v?`<button class="cell ${c[3]?'ltr':''} ${show?'':'hid'}" data-act="cell-copy" data-t="${key}" data-r="${ri}" data-c="${c[0]}" data-l="${esc(c[1])}" title="اضغط للنسخ">${esc(show?v:maskV(v))}</button>${c[0]==='exp'||c[0]==='ppexp'?expBadge(v):''}`:'<span class="muted">—</span>'}</td>`}).join('');
-      return `<tr>${tds}<td class="ract">${anySec?`<button class="eye" data-act="row-eye" data-id="${r.id}" title="${rev?'إخفاء':'إظهار'}">${rev?'🙈':'👁️'}</button>`:''}<button class="eye" data-act="open" data-id="${r.card}" title="تعديل">✏️</button></td></tr>`}).join('')
+      return `<tr data-r="${ri}">${tds}<td class="ract"><button class="eye dh" data-t="${key}" title="اسحب لفوق أو لتحت لتغيير الترتيب">⠿</button>${anySec?`<button class="eye" data-act="row-eye" data-id="${r.id}" title="${rev?'إخفاء':'إظهار'}">${rev?'🙈':'👁️'}</button>`:''}<button class="eye" data-act="open" data-id="${r.card}" title="تعديل">✏️</button><button class="eye" data-act="row-del" data-t="${key}" data-r="${ri}" title="حذف">🗑️</button></td></tr>`}).join('')
       :`<tr><td colspan="${cols.length+1}">${emptyBox('لسه مفيش بيانات هنا')}</td></tr>`;
     return `<section class="tblw"><div class="tblh"><h3>${label} <span class="muted small">(${nf.format(rows.length)})</span></h3>${tpl?`<button class="btn ghost" data-act="info-tpl" data-t="${tpl}">${ADD_LBL[tpl]}</button>`:''}</div>
       <div class="tscroll"><table class="itbl ${cols.length===2&&cols[0][0]==='k'?'kv':''}"><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${body}</tbody></table></div></section>`}).join('');
-  return chips+(tab==='all'?adds:'')+tables+`<p class="muted small">💡 اضغط على أي خانة تتنسخ على طول. 👁️ يظهر الأرقام المخفية، و✏️ يعدّل. كل البيانات مشفّرة ومتزامنة ومش بتدخل في تصدير PDF/Word.</p>`;
+  return chips+(tab==='all'?adds:'')+tables+`<p class="muted small">💡 اضغط على أي خانة تتنسخ على طول. 👁️ يظهر الأرقام المخفية، ✏️ يعدّل، 🗑️ يحذف الصف، واسحب ⠿ لفوق أو لتحت عشان ترتّب. كل البيانات مشفّرة ومتزامنة ومش بتدخل في تصدير PDF/Word.</p>`;
 }
 function expiringCard(){
   const l=byType('info').map(i=>[i,expDays(i.exp)]).filter(([,d])=>d!==null&&d<=60).sort((a,b)=>a[1]-b[1]);
@@ -1394,6 +1397,21 @@ $('#qSave').onclick=async()=>{const t=$('#qTa').value.trim();if(!t)return toast(
   await inboxSave({title:'✍️ ملاحظة سريعة — '+F.dt.format(new Date()),text:t});quickDone()};
 $('#qAgain').onclick=()=>openQuick(Q.mode);$('#qFinish').onclick=()=>closeQuick();$('#qClose').onclick=()=>{if($('#qText').hidden||!$('#qTa').value.trim()||confirm('تتجاهل اللي كتبته؟'))closeQuick()};
 
+// --- سحب الصفوف لتغيير الترتيب (ماوس ولمس) ---
+let drag=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.dh');if(!h)return;e.preventDefault();const tr=h.closest('tr');
+  drag={tr,tb:tr.parentElement,key:h.dataset.t,before:[...tr.parentElement.children].map(x=>x.dataset.r).join()};tr.classList.add('dragging');try{h.setPointerCapture(e.pointerId)}catch{}});
+document.addEventListener('pointermove',e=>{if(!drag)return;const y=e.clientY;
+  for(const r of drag.tb.children){if(r===drag.tr)continue;const b=r.getBoundingClientRect();
+    if(y>b.top&&y<b.bottom){drag.tb.insertBefore(drag.tr,y<b.top+b.height/2?r:r.nextSibling);break}}
+  if(y<70)scrollBy(0,-14);else if(y>innerHeight-90)scrollBy(0,14)});
+const endDrag=async()=>{if(!drag)return;const d=drag;drag=null;d.tr.classList.remove('dragging');
+  const order=[...d.tb.children].map(x=>x.dataset.r).filter(x=>x!=null);if(order.join()===d.before)return;
+  const rows=S.tblCache[d.key],touched=new Set();
+  order.forEach((ri,pos)=>{const r=rows[+ri],c=r&&S.items.get(r.card);if(!c)return;if(r.fi){const f=c.fields[r.fi[0]];if(f)f.ord=pos*10}else c.ord=pos*10;touched.add(c)});
+  for(const c of touched)await saveItem(c);render();toast('تم الترتيب ✓')};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+
 /* ========= القائمة «جديد» ========= */
 function showNewMenu(btn){
   const m=$('#newMenu');if(!m.hidden){m.hidden=true;return}
@@ -1432,6 +1450,12 @@ const ACT={
   'info-copyall':a=>{const it=S.items.get(a.dataset.id);copyText([it.title,...it.fields.map(f=>`${f.k}: ${f.v}`)].join('\n'),it.title||'البطاقة')},
   'info-tab':a=>{S.infoTab=a.dataset.t;render()},
   'cell-copy':a=>{const r=S.tblCache&&S.tblCache[a.dataset.t]&&S.tblCache[a.dataset.t][+a.dataset.r];if(!r)return;copyText(String(r.cells[a.dataset.c]),a.dataset.l);a.classList.add('flash');setTimeout(()=>a.classList.remove('flash'),450)},
+  'row-del':async a=>{const r=S.tblCache&&S.tblCache[a.dataset.t]&&S.tblCache[a.dataset.t][+a.dataset.r];if(!r)return;const c=S.items.get(r.card);if(!c)return;
+    const col0=TBL.find(t=>t[0]===a.dataset.t)[2][0][0],label=r.cells[col0]||'الصف';const whole=!r.fi||r.id===r.card;
+    if(!confirm(`حذف «${String(label).slice(0,40)}»${whole?' بكل بياناته':''} نهائياً؟`))return;
+    if(!whole){const idx=[...new Set(r.fi.filter(i=>i>=0))].sort((x,y)=>y-x);idx.forEach(i=>c.fields.splice(i,1))}
+    if(whole||!c.fields.length)await deleteItem(c);else await saveItem(c);
+    toast('تم الحذف');render()},
   'row-eye':a=>{const k='t:'+a.dataset.id;S.reveal.has(k)?S.reveal.delete(k):S.reveal.add(k);render()},
   'info-tpl':a=>{const tp=INFO_TPL[a.dataset.t];openEditor(newItem('info',{group:tp.group,title:tp.title,fields:tp.fields.map(([k,s])=>({k,v:'',s:!!s}))}),true)},
   'info-import':()=>$('#papersFile').click(),
