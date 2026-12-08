@@ -218,6 +218,23 @@ dialog::backdrop{background:rgba(20,18,14,.45);backdrop-filter:blur(2px)}
 .frow .lk input{width:auto;margin:0}
 .imp-list{max-height:55vh;overflow:auto;display:grid;gap:.35rem;border:1px solid var(--line);border-radius:10px;padding:.6rem} .sync-row{display:flex;gap:.5rem;align-items:end;flex-wrap:wrap}.sync-row label{flex:1;min-width:200px}
 
+/* quick unlock & quick capture */
+#pinIn{letter-spacing:.6em;font-size:1.6rem!important;text-align:center}
+.lock-quick{display:flex;gap:.5rem;margin-top:1.1rem}
+.lock-quick button{flex:1;padding:.85rem .4rem;border-radius:14px;border:1px solid var(--line);background:var(--surface2);cursor:pointer;font-size:1rem;color:var(--ink)}
+.quick{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom))}
+.q-top{display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.15rem}
+.q-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;text-align:center;min-height:0}
+.q-rec{width:min(64vw,250px);aspect-ratio:1;border-radius:50%;border:0;background:var(--pri);color:var(--pri-ink);font-size:3.6rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;cursor:pointer;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.q-rec span{font-size:1.05rem;font-weight:700}
+.q-rec.on{background:#c0392b;color:#fff;animation:qpulse 1.4s infinite}
+@keyframes qpulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.5)}70%{box-shadow:0 0 0 26px rgba(192,57,43,0)}100%{box-shadow:0 0 0 0 rgba(192,57,43,0)}}
+.q-timer{font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums}
+.q-live{font-size:1.15rem;line-height:1.8;max-height:28vh;overflow:auto;width:100%;max-width:640px;white-space:pre-wrap}
+.q-done{font-size:1.5rem;font-weight:700;color:var(--ok)}
+#qText{flex:1;display:flex;flex-direction:column;gap:.7rem;margin-top:.8rem}
+#qTa{flex:1;min-height:40vh;font-size:1.15rem;line-height:1.8}
+.att audio{display:block;width:260px;max-width:70vw;height:38px}
 /* mobile */
 @media (max-width:820px){
   .side{display:none}
@@ -275,6 +292,11 @@ dialog::backdrop{background:rgba(20,18,14,.45);backdrop-filter:blur(2px)}
       <button class="btn primary block" id="lockBtn">فتح</button>
     </form>
     <div id="setupNote" class="warn" hidden>⚠️ كل محتوى المذكرة بيتشفّر بكلمة المرور دي. <b>لو نسيتها مفيش أي طريقة لاسترجاع البيانات</b> — اكتبها في مكان آمن (مثلاً في تطبيق Vault).</div>
+    <form id="pinForm" hidden><input type="password" id="pinIn" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="••••"><button class="btn primary block" style="margin-top:.6rem">فتح</button></form>
+    <button class="btn primary block" id="bioBtn" type="button" hidden style="padding:.9rem;font-size:1.1rem">👆 افتح بالبصمة / الوجه</button>
+    <button class="link small" id="usePass" type="button" hidden>استخدم كلمة المرور</button>
+    <div class="lock-quick" id="lockQuick" hidden><button type="button" data-q="voice">🎙️ خاطرة صوتية</button><button type="button" data-q="text">✍️ ملاحظة سريعة</button></div>
+    <div id="inboxCnt" class="muted small" style="margin-top:.5rem"></div>
     <button class="link small" id="restoreFromLock" type="button">استعادة من نسخة احتياطية</button>
   </div>
 </div>
@@ -300,6 +322,18 @@ dialog::backdrop{background:rgba(20,18,14,.45);backdrop-filter:blur(2px)}
   <button class="fab" data-act="new-menu" aria-label="جديد">＋</button>
 </div>
 
+<div id="quick" class="quick" hidden>
+  <div class="q-top"><button class="icon" id="qClose" title="إغلاق" style="font-size:1.4rem">✕</button><span id="qTitle"></span></div>
+  <div class="q-body" id="qVoice">
+    <button class="q-rec" id="qRec" type="button"></button>
+    <div class="q-timer" id="qTimer">00:00</div>
+    <div class="q-live" id="qLive" dir="auto"></div>
+    <p class="muted small" style="max-width:520px">التسجيل بيتحفظ مشفّر على جهازك، والكلام بيتحوّل لنص عن طريق خدمة جوجل للتعرّف على الصوت (محتاج إنترنت). هتلاقيه في الملاحظات بوسم #خواطر لما تفتح المذكرة.</p>
+  </div>
+  <div id="qText" hidden><textarea id="qTa" dir="auto" placeholder="اكتب اللي في بالك…"></textarea><button class="btn primary block" id="qSave" type="button" style="padding:.9rem;font-size:1.1rem">💾 حفظ</button></div>
+  <div class="q-body" id="qDone" hidden><div class="q-done">✓ اتحفظت</div><p class="muted">هتلاقيها في الملاحظات بوسم #خواطر</p>
+    <div class="row-btns" style="justify-content:center"><button class="btn primary" id="qAgain" type="button">🎙️ خاطرة تانية</button><button class="btn" id="qFinish" type="button">تم</button></div></div>
+</div>
 <div id="newMenu" class="menu" hidden></div>
 <dialog id="editor"></dialog>
 <dialog id="ask"></dialog>
@@ -347,9 +381,11 @@ function toast(msg,bad=false){const t=$('#toast');t.textContent=msg;t.classList.
 /* ========= قاعدة البيانات المحلية (IndexedDB) ========= */
 const DB={
   db:null,
-  open(){return new Promise((res,rej)=>{const r=indexedDB.open('mudhakirati',1);
-    r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('meta');d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('files',{keyPath:'id'})};
-    r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('mudhakirati',2);
+    r.onupgradeneeded=e=>{const d=r.result;if(e.oldVersion<1){d.createObjectStore('meta');d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('files',{keyPath:'id'})}
+      if(e.oldVersion<2)d.createObjectStore('inbox',{keyPath:'id'})};
+    r.onblocked=()=>toast('اقفل أي نسخة تانية مفتوحة من مذكرتي عشان التحديث يكمّل',true);
+    r.onsuccess=()=>{this.db=r.result;this.db.onversionchange=()=>{this.db.close();location.reload()};res()};r.onerror=()=>rej(r.error)})},
   st(s,m='readonly'){return this.db.transaction(s,m).objectStore(s)},
   p(r){return new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
   get(s,k){return this.p(this.st(s).get(k))},
@@ -455,7 +491,7 @@ async function showLock(){
   $('#lockBtn').textContent=S.setup?'إنشاء المذكرة':'فتح';$('#lockBtn').disabled=false;
   $('#pass1').value='';$('#pass2').value='';
   lockMsg(S.setup?'أهلاً بك 👋 اختار كلمة مرور لحماية مذكرتك':'أدخل كلمة المرور');
-  setTimeout(()=>$('#pass1').focus(),60);
+  await lockModes();
 }
 $('#lockForm').addEventListener('submit',async e=>{
   e.preventDefault();const p1=$('#pass1').value,btn=$('#lockBtn');
@@ -471,8 +507,9 @@ $('#lockForm').addEventListener('submit',async e=>{
   fails=0;await adoptKey(raw);await loadAll();enterApp();
 });
 function enterApp(){
-  $('#lock').hidden=true;$('#app').hidden=false;$('#pass1').value='';$('#pass2').value='';
+  S.forcePass=false;$('#lock').hidden=true;$('#app').hidden=false;$('#pass1').value='';$('#pass2').value='';
   lastAct=Date.now();buildNav();render();checkReminders();setSyncUI();syncNow();
+  ensureInboxKeys().then(processInbox).catch(()=>{});DB.get('meta','quick').then(q=>{S.quick=q?q.mode:null});
 }
 async function lock(){
   if(!Crypto.key)return;
@@ -488,7 +525,7 @@ let lastAct=Date.now();
 ['pointerdown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>lastAct=Date.now(),{passive:true,capture:true}));
 const idleTooLong=()=>S.settings.autoLock>0&&Date.now()-lastAct>S.settings.autoLock*60000;
 setInterval(()=>{if(Crypto.key){if(idleTooLong())lock();else{checkReminders();if(Sync.on()&&!document.hidden&&Date.now()-Sync.lastTry>90000)syncNow()}}},15000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){flushBackup();if(syncPend)syncNow()}else if(Crypto.key){if(idleTooLong())lock();else syncNow()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flushBackup();if(syncPend)syncNow()}else if(Crypto.key){if(idleTooLong())lock();else syncNow()}else if(!$('#bioBtn').hidden&&$('#quick').hidden)bioUnlock()});
 
 /* ========= التنقل والعرض ========= */
 function buildNav(){
@@ -517,7 +554,7 @@ function vHome(){
   return `<div class="stack">
   ${backupBanner()}
   <div class="hero"><div class="grow"><div class="h">${greet} ☀️</div><div class="g">${F.long.format(now)}</div><div class="h">${F.hijri.format(now)}</div></div>
-    <button class="btn" data-act="diary-today">${dToday?'📖 افتح يومية اليوم':'✍️ اكتب يومية اليوم'}</button></div>
+    <div class="row-btns" style="margin:0"><button class="btn" data-act="quick" data-m="voice">🎙️ خاطرة صوتية</button><button class="btn" data-act="diary-today">${dToday?'📖 افتح يومية اليوم':'✍️ اكتب يومية اليوم'}</button></div></div>
   <div class="grid2">
     <section class="card"><h3>✅ مهام اليوم والمتأخرة</h3>${tasks.length?tasks.map(taskRow).join(''):emptyBox('مفيش مهام مستحقة النهارده 👌','data-act="new" data-t="task"','＋ مهمة')}</section>
     <section class="card"><h3>🔁 عاداتي</h3>${habits.length?habits.map(habitRow).join(''):emptyBox('تابع عاداتك اليومية: ورد، رياضة، قراءة…','data-act="new" data-t="habit"','＋ عادة')}</section>
@@ -641,6 +678,13 @@ function vSettings(){
     <label>القفل التلقائي بعد عدم الاستخدام<select id="setLock">${[[1,'دقيقة'],[5,'٥ دقائق'],[15,'١٥ دقيقة'],[30,'٣٠ دقيقة'],[0,'بدون قفل تلقائي']].map(o=>`<option value="${o[0]}" ${st.autoLock==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
     <div class="row-btns" style="margin-top:.8rem"><button class="btn" data-act="change-pass">🔑 تغيير كلمة المرور</button><button class="btn" data-act="lock-now">🔒 قفل الآن</button></div>
     <p class="muted small">كل المحتوى والمرفقات مشفّرة على الجهاز بـ AES‑256. محدش يقدر يقراها من غير كلمة المرور.</p>
+    <h3 style="margin-top:1rem">🔓 الفتح السريع على الجهاز ده</h3>
+    <p class="small">${S.quick==='pin'?'<span class="ok-t">● مفعّل: رمز سري</span>':S.quick==='bio'?'<span class="ok-t">● مفعّل: البصمة / الوجه</span>':'<span class="muted">غير مفعّل — بتفتح بكلمة المرور</span>'}</p>
+    <div class="row-btns"><button class="btn ${S.quick==='bio'?'':'primary'}" data-act="quick-setup" data-m="bio">👆 البصمة / الوجه</button><button class="btn" data-act="quick-setup" data-m="pin">🔢 رمز سري (أرقام)</button>${S.quick?'<button class="btn ghost danger" data-act="quick-off">إيقاف</button>':''}</div>
+    <p class="muted small">كلمة المرور بتفضل شغّالة دايماً كبديل. ٥ محاولات غلط في الرمز السري بتلغي الفتح السريع.</p>
+    <h3 style="margin-top:1rem">🎙️ الخواطر الصوتية</h3>
+    <label>لغة تحويل الكلام لنص<select id="setLang">${[['ar-EG','عربي — مصري'],['ar-SA','عربي — سعودي'],['en-US','English']].map(o=>`<option value="${o[0]}" ${(st.speechLang||'ar-EG')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
+    <p class="muted small">📲 على الجوال: اضغط ضغطة طويلة على أيقونة مذكرتي هتلاقي «خاطرة صوتية» — اسحبها للشاشة الرئيسية تبقى زرار بضغطة واحدة.</p>
     <h3 style="margin-top:1rem">🎨 المظهر</h3>
     <label>السمة<select id="setTheme">${[['auto','تلقائي حسب الجهاز'],['light','فاتح'],['dark','داكن']].map(o=>`<option value="${o[0]}" ${st.theme===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
   </section>
@@ -673,6 +717,7 @@ function vSettings(){
 async function fillSettingsAsync(){
   $('#setLock').onchange=e=>{S.settings.autoLock=+e.target.value;saveSettings();toast('تم الحفظ')};
   $('#setTheme').onchange=e=>{S.settings.theme=e.target.value;applyTheme();saveSettings()};
+  $('#setLang').onchange=e=>{S.settings.speechLang=e.target.value;saveSettings();toast('تم الحفظ')};
   try{const e=await navigator.storage.estimate();$('#usage').textContent=fmtSize(e.usage||0)}catch{$('#usage').textContent='—'}
 }
 function applyTheme(){document.documentElement.dataset.theme=S.settings.theme||'auto'}
@@ -725,10 +770,12 @@ let attTok=0;
 async function renderAtts(){
   const box=$('#edAtts');if(!box)return;const tok=++attTok;const out=[];
   for(const id of ED.files){const m=await fileMeta(id);if(!m)continue;
-    if(m.type.startsWith('image/'))out.push(`<div class="att"><img alt="" data-act="att-open" data-fid="${id}" data-img="1"><button type="button" class="x" data-act="att-del" data-fid="${id}">✕</button></div>`);
+    if(m.type.startsWith('audio/'))out.push(`<div class="att file" style="padding:.35rem 2rem .35rem .4rem"><audio controls preload="metadata" data-aud="${id}"></audio><button type="button" class="x" data-act="att-del" data-fid="${id}">✕</button></div>`);
+    else if(m.type.startsWith('image/'))out.push(`<div class="att"><img alt="" data-act="att-open" data-fid="${id}" data-img="1"><button type="button" class="x" data-act="att-del" data-fid="${id}">✕</button></div>`);
     else out.push(`<div class="att file" data-act="att-open" data-fid="${id}"><span>📄 ${esc(m.name)} <small class="muted">${fmtSize(m.size)}</small></span><button type="button" class="x" data-act="att-del" data-fid="${id}">✕</button></div>`)}
   if(tok!==attTok)return;box.innerHTML=out.join('');
   for(const img of $$('img[data-img]',box))fileURL(img.dataset.fid).then(u=>img.src=u);
+  for(const au of $$('audio[data-aud]',box))fileURL(au.dataset.aud).then(u=>au.src=u);
 }
 const parseTags=s=>[...new Set(String(s||'').split(/[,،#\n]+/).map(x=>x.trim()).filter(Boolean))];
 function edCollect(){
@@ -974,7 +1021,10 @@ async function rekey(newRaw){
   const oldKey=Crypto.key,newKey=await Crypto.importRaw(newRaw),out=[],fout=[];
   for(const r of await DB.all('items')){try{const e=await Crypto.encBytes(await Crypto.decBytes(r,oldKey),newKey);out.push({id:r.id,iv:e.iv,ct:e.ct})}catch{}}
   for(const f of await DB.all('files')){try{fout.push({id:f.id,meta:await Crypto.encBytes(await Crypto.decBytes(f.meta,oldKey),newKey),data:await Crypto.encBytes(await Crypto.decBytes(f.data,oldKey),newKey)})}catch{}}
-  await DB.putMany('items',out);await DB.putMany('files',fout);Crypto.key=newKey;
+  await DB.putMany('items',out);await DB.putMany('files',fout);
+  const ik=await DB.get('meta','inboxKeys');if(ik){try{ik.priv=await Crypto.encBytes(await Crypto.decBytes(ik.priv,oldKey),newKey);ik.kid=await kidOf(newRaw);await DB.put('meta',ik,'inboxKeys')}catch{}}
+  const q=await DB.get('meta','quick');if(q)await DB.del('meta','quick');
+  Crypto.key=newKey;
 }
 async function syncConnect(code){
   code=String(code||'').trim();
@@ -1120,10 +1170,149 @@ async function importPapers(file){
 }
 $('#papersFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importPapers(f)};
 
+/* ========= الفتح السريع (رمز سري / بصمة) ========= */
+const pack=o=>{const u=new Uint8Array(o.iv.length+o.ct.length);u.set(o.iv);u.set(o.ct,o.iv.length);return u};
+const unpack=u=>({iv:u.slice(0,12),ct:u.slice(12)});
+async function deviceKey(create=true){let k=await DB.get('meta','devKey');if(!k&&create){k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await DB.put('meta',k,'devKey')}return k}
+const canBio=()=>!!(window.PublicKeyCredential&&window.isSecureContext&&location.protocol!=='file:');
+function bioGet(q){return navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:q.credId}],userVerification:'required',timeout:60000,
+  extensions:{prf:{eval:{first:q.prfSalt}}}}})}
+async function quickSetup(mode){
+  if(mode==='bio'&&!canBio())return toast('البصمة متاحة لما تفتح التطبيق من رابطه (https)',true);
+  if(mode==='bio'&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(()=>false)))return toast('الجهاز ده مفيهوش بصمة أو قفل شاشة مفعّل — جرّب الرمز السري',true);
+  const fields=[{name:'p',label:'كلمة مرور المذكرة (للتأكيد)'}];
+  if(mode==='pin')fields.push({name:'a',label:'الرمز السري الجديد (٤–٨ أرقام)'},{name:'b',label:'تأكيد الرمز'});
+  const r=await askForm(mode==='pin'?'🔢 الفتح برمز سري':'👆 الفتح بالبصمة / الوجه',fields,'تفعيل');if(!r)return;
+  if(mode==='pin'){if(!/^\d{4,8}$/.test(r.a))return toast('الرمز لازم يكون من ٤ لـ ٨ أرقام',true);if(r.a!==r.b)return toast('الرمزين مش متطابقين',true)}
+  const raw=await openVault(r.p);if(!raw)return toast('كلمة المرور غير صحيحة',true);
+  try{
+    const dk=await deviceKey(),q={mode,kid:S.kid,fails:0,at:Date.now()};let inner=raw;
+    if(mode==='pin'){const salt=crypto.getRandomValues(new Uint8Array(16));inner=pack(await Crypto.encBytes(raw,await Crypto.derive(r.a,salt,200000)));q.salt=salt;q.len=r.a.length}
+    else{
+      const prfSalt=crypto.getRandomValues(new Uint8Array(32));
+      const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'مذكرتي'},
+        user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'مذكرتي',displayName:'مذكرتي'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+        authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,extensions:{prf:{eval:{first:prfSalt}}}}});
+      q.credId=new Uint8Array(cred.rawId);q.prfSalt=prfSalt;
+      const ext=cred.getClientExtensionResults()||{};let out=ext.prf&&ext.prf.results&&ext.prf.results.first;
+      if(!out&&ext.prf&&ext.prf.enabled){const as=await bioGet(q);const e2=as.getClientExtensionResults()||{};out=e2.prf&&e2.prf.results&&e2.prf.results.first}
+      if(out){const k=await crypto.subtle.importKey('raw',out,'AES-GCM',false,['encrypt','decrypt']);inner=pack(await Crypto.encBytes(raw,k));q.prf=true}
+    }
+    q.w=await Crypto.encBytes(inner,dk);await DB.put('meta',q,'quick');S.quick=mode;
+    toast(mode==='pin'?'✓ من المرة الجاية افتح بالرمز السري':'✓ من المرة الجاية افتح بالبصمة');render();
+  }catch(e){toast(e.name==='NotAllowedError'?'اتلغى التفعيل':'تعذّر التفعيل: '+e.message,true)}
+  finally{raw.fill(0)}
+}
+async function finishUnlock(raw){
+  const v=await DB.get('meta','vault'),kid=await kidOf(raw);
+  if(v.kid&&kid!==v.kid){raw.fill(0);await DB.del('meta','quick');S.forcePass=true;await showLock();return lockMsg('الفتح السريع اتلغى بعد ربط الجهاز — ادخل بكلمة المرور وفعّله تاني',true)}
+  await adoptKey(raw);await loadAll();enterApp();
+}
+async function pinUnlock(pin){
+  const q=await DB.get('meta','quick'),dk=await deviceKey(false);if(!q||!dk){await DB.del('meta','quick');S.forcePass=true;return showLock()}
+  lockMsg('جارٍ الفتح…');
+  try{const inner=unpack(await Crypto.decBytes(q.w,dk));const raw=await Crypto.decBytes(inner,await Crypto.derive(pin,q.salt,200000));
+    q.fails=0;await DB.put('meta',q,'quick');return finishUnlock(raw)}
+  catch{q.fails=(q.fails||0)+1;$('#pinIn').value='';
+    if(q.fails>=5){await DB.del('meta','quick');S.forcePass=true;await showLock();return lockMsg('٥ محاولات غلط — الفتح بالرمز اتلغى، ادخل بكلمة المرور',true)}
+    await DB.put('meta',q,'quick');lockMsg(`رمز غلط — باقي ${nf.format(5-q.fails)} محاولات`,true)}
+}
+let bioBusy=false;
+async function bioUnlock(){
+  if(bioBusy||Crypto.key)return;bioBusy=true;const q=await DB.get('meta','quick');
+  try{if(!q)throw new Error('none');lockMsg('ضع إصبعك أو انظر للكاميرا…');
+    const as=await bioGet(q),dk=await deviceKey(false);let data=await Crypto.decBytes(q.w,dk);
+    if(q.prf){const e=as.getClientExtensionResults()||{},out=e.prf&&e.prf.results&&e.prf.results.first;if(!out)throw new Error('prf');
+      data=await Crypto.decBytes(unpack(data),await crypto.subtle.importKey('raw',out,'AES-GCM',false,['decrypt']))}
+    await finishUnlock(data);
+  }catch(e){lockMsg(e.name==='NotAllowedError'?'اضغط «افتح بالبصمة» للمحاولة تاني':'تعذّر الفتح بالبصمة — استخدم كلمة المرور',true)}
+  finally{bioBusy=false}
+}
+async function lockModes(){
+  const q=S.setup?null:await DB.get('meta','quick');S.quick=q?q.mode:null;const on=q&&!S.forcePass;
+  $('#lockForm').hidden=!!on;$('#pinForm').hidden=!(on&&q.mode==='pin');$('#bioBtn').hidden=!(on&&q.mode==='bio');$('#usePass').hidden=!on;
+  $('#lockQuick').hidden=!(!S.setup&&await DB.get('meta','inboxKeys'));updateInboxCnt();
+  if(on&&q.mode==='pin'){$('#pinIn').value='';$('#pinIn').maxLength=q.len||8;lockMsg('أدخل الرمز السري');setTimeout(()=>$('#pinIn').focus(),60)}
+  else if(on&&q.mode==='bio'){lockMsg('افتح بالبصمة أو بالوجه');if(!document.hidden&&$('#quick').hidden)setTimeout(bioUnlock,350)}
+  else setTimeout(()=>$('#pass1').focus(),60);
+}
+$('#pinForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#pinIn').value;if(v)pinUnlock(v)});
+$('#pinIn').addEventListener('input',async e=>{const q=await DB.get('meta','quick');if(q&&e.target.value.length===q.len)pinUnlock(e.target.value)});
+$('#bioBtn').onclick=()=>bioUnlock();
+$('#usePass').onclick=()=>{S.forcePass=true;showLock()};
+$$('#lockQuick [data-q]').forEach(b=>b.onclick=()=>openQuick(b.dataset.q));
+
+/* ========= الخواطر السريعة (تتسجّل بدون فتح المذكرة — مشفّرة بمفتاح عام) ========= */
+async function ensureInboxKeys(){
+  const k=await DB.get('meta','inboxKeys');if(k&&k.kid===S.kid)return;
+  const kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+  const pub=new Uint8Array(await crypto.subtle.exportKey('spki',kp.publicKey)),priv=new Uint8Array(await crypto.subtle.exportKey('pkcs8',kp.privateKey));
+  const w=await Crypto.encBytes(priv);priv.fill(0);await DB.put('meta',{kid:S.kid,pub,priv:w},'inboxKeys');
+}
+async function inboxSave(payload,audio){
+  const k=await DB.get('meta','inboxKeys');if(!k)throw new Error('no keys');
+  const pub=await crypto.subtle.importKey('spki',k.pub,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+  const aes=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+  const ek=new Uint8Array(await crypto.subtle.encrypt({name:'RSA-OAEP'},pub,await crypto.subtle.exportKey('raw',aes)));
+  const rec={id:uid(),at:Date.now(),ek,meta:await Crypto.encBytes(enc.encode(JSON.stringify(payload)),aes),audio:null,atype:''};
+  if(audio&&audio.size){rec.audio=await Crypto.encBytes(await audio.arrayBuffer(),aes);rec.atype=audio.type||'audio/webm'}
+  await DB.put('inbox',rec);
+}
+async function processInbox(){
+  const recs=await DB.all('inbox');if(!recs.length||!Crypto.key)return;
+  const k=await DB.get('meta','inboxKeys');if(!k||k.kid!==S.kid)return;
+  const pk=await crypto.subtle.importKey('pkcs8',await Crypto.decBytes(k.priv),{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);let n=0;
+  for(const r of recs.sort((a,b)=>a.at-b.at)){
+    try{const aes=await crypto.subtle.importKey('raw',await crypto.subtle.decrypt({name:'RSA-OAEP'},pk,r.ek),'AES-GCM',false,['decrypt']);
+      const p=JSON.parse(dec.decode(await Crypto.decBytes(r.meta,aes))),files=[];
+      if(r.audio){const ext=/mp4|aac/.test(r.atype)?'m4a':/ogg/.test(r.atype)?'ogg':'webm';
+        files.push(await saveFile(new File([await Crypto.decBytes(r.audio,aes)],`خاطرة-${ymd(new Date(r.at))}-${pad(new Date(r.at).getHours())}${pad(new Date(r.at).getMinutes())}.${ext}`,{type:r.atype})))}
+      await saveItem(newItem('note',{title:p.title||'خاطرة',body:p.text||'',tags:['خواطر'],files,created:r.at}));await DB.del('inbox',r.id);n++}catch(e){}
+  }
+  if(n){toast(`📥 اتضافت ${nf.format(n)} ${n===1?'خاطرة':'خواطر'} للملاحظات`);render()}
+}
+async function updateInboxCnt(){const n=(await DB.all('inbox')).length;$('#inboxCnt').textContent=n?`📥 ${nf.format(n)} ${n===1?'خاطرة مستنية':'خواطر مستنية'} — هتتضاف للملاحظات لما تفتح`:''}
+const Q={on:false,rec:null,chunks:[],stream:null,sr:null,final:'',interim:'',t0:0,timer:null,auto:false};
+async function openQuick(mode){
+  if(!(await DB.get('meta','inboxKeys')))return toast('افتح المذكرة مرة بكلمة المرور الأول عشان الخواطر السريعة تتفعّل',true);
+  $('#quick').hidden=false;$('#newMenu').hidden=true;Q.mode=mode;
+  $('#qTitle').textContent=mode==='voice'?'🎙️ خاطرة صوتية':'✍️ ملاحظة سريعة';
+  $('#qVoice').hidden=mode!=='voice';$('#qText').hidden=mode!=='text';$('#qDone').hidden=true;
+  if(mode==='text'){$('#qTa').value='';setTimeout(()=>$('#qTa').focus(),80)}
+  else{resetVoice();if(Q.auto){Q.auto=false;startRec()}}
+}
+function resetVoice(){Q.final='';Q.interim='';$('#qLive').textContent='';$('#qTimer').textContent='00:00';const b=$('#qRec');b.classList.remove('on');b.innerHTML='🎙️<span>اضغط وابدأ الكلام</span>'}
+async function startRec(){
+  if(Q.on)return;
+  try{Q.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){return toast('لازم تسمح للتطبيق باستخدام الميكروفون',true)}
+  Q.chunks=[];const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+  Q.rec=new MediaRecorder(Q.stream,mt?{mimeType:mt,audioBitsPerSecond:32000}:undefined);Q.rec.ondataavailable=e=>{if(e.data&&e.data.size)Q.chunks.push(e.data)};Q.rec.start(1000);
+  Q.on=true;Q.t0=Date.now();const b=$('#qRec');b.classList.add('on');b.innerHTML='⏹️<span>إيقاف وحفظ</span>';
+  Q.timer=setInterval(()=>{const s=Math.floor((Date.now()-Q.t0)/1000);$('#qTimer').textContent=pad(Math.floor(s/60))+':'+pad(s%60);if(s>=600)stopRec()},500);
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){const go=()=>{if(!Q.on)return;const r=new SR();r.lang=S.settings.speechLang||'ar-EG';r.continuous=true;r.interimResults=true;
+    r.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)Q.final+=t.trim()+' ';else im+=t}Q.interim=im;$('#qLive').textContent=(Q.final+im).trim()};
+    r.onend=()=>{if(Q.interim){Q.final+=Q.interim.trim()+' ';Q.interim=''}if(Q.on)setTimeout(go,250)};r.onerror=()=>{};
+    try{r.start();Q.sr=r}catch{}};go()}
+}
+async function stopRec(){
+  if(!Q.on)return;Q.on=false;clearInterval(Q.timer);try{Q.sr&&Q.sr.stop()}catch{}
+  await new Promise(r=>{Q.rec.onstop=r;try{Q.rec.stop()}catch{r()}});Q.stream.getTracks().forEach(t=>t.stop());
+  await sleep(300);const text=(Q.final+' '+Q.interim).trim(),blob=new Blob(Q.chunks,{type:(Q.rec.mimeType||'audio/webm').split(';')[0]});
+  await inboxSave({title:'🎙️ خاطرة صوتية — '+F.dt.format(new Date(Q.t0)),text},blob);quickDone();
+}
+async function quickDone(){$('#qVoice').hidden=true;$('#qText').hidden=true;$('#qDone').hidden=false;$('#qAgain').textContent=Q.mode==='voice'?'🎙️ خاطرة تانية':'✍️ ملاحظة تانية';
+  if(Crypto.key)await processInbox();else updateInboxCnt()}
+async function closeQuick(){if(Q.on)await stopRec();$('#quick').hidden=true;if(!Crypto.key&&!$('#bioBtn').hidden)bioUnlock()}
+$('#qRec').onclick=()=>Q.on?stopRec():startRec();
+$('#qSave').onclick=async()=>{const t=$('#qTa').value.trim();if(!t)return toast('اكتب حاجة الأول',true);
+  await inboxSave({title:'✍️ ملاحظة سريعة — '+F.dt.format(new Date()),text:t});quickDone()};
+$('#qAgain').onclick=()=>openQuick(Q.mode);$('#qFinish').onclick=()=>closeQuick();$('#qClose').onclick=()=>{if($('#qText').hidden||!$('#qTa').value.trim()||confirm('تتجاهل اللي كتبته؟'))closeQuick()};
+
 /* ========= القائمة «جديد» ========= */
 function showNewMenu(btn){
   const m=$('#newMenu');if(!m.hidden){m.hidden=true;return}
-  m.innerHTML=['diary','note','task','goal','habit','info'].map(t=>`<button data-act="new" data-t="${t}"><span>${TYPES[t].i}</span>${TYPES[t].n} جديدة</button>`).join('').replace('هدف جديدة','هدف جديد').replace('بطاقة معلومات جديدة','بطاقة معلومات');
+  m.innerHTML='<button data-act="quick" data-m="voice"><span>🎙️</span>خاطرة صوتية</button>'+['diary','note','task','goal','habit','info'].map(t=>`<button data-act="new" data-t="${t}"><span>${TYPES[t].i}</span>${TYPES[t].n} جديدة</button>`).join('').replace('هدف جديدة','هدف جديد').replace('بطاقة معلومات جديدة','بطاقة معلومات');
   m.hidden=false;const r=btn.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;
   let left=Math.min(Math.max(8,r.left),innerWidth-mw-8),top=r.bottom+6;if(top+mh>innerHeight-8)top=r.top-mh-6;
   m.style.left=left+'px';m.style.top=top+'px';
@@ -1158,6 +1347,9 @@ const ACT={
   'info-copyall':a=>{const it=S.items.get(a.dataset.id);copyText([it.title,...it.fields.map(f=>`${f.k}: ${f.v}`)].join('\n'),it.title||'البطاقة')},
   'info-tpl':a=>{const tp=INFO_TPL[a.dataset.t];openEditor(newItem('info',{group:tp.group,title:tp.title,fields:tp.fields.map(([k,s])=>({k,v:'',s:!!s}))}),true)},
   'info-import':()=>$('#papersFile').click(),
+  'quick':a=>{$('#newMenu').hidden=true;openQuick(a.dataset.m||'voice')},
+  'quick-setup':a=>quickSetup(a.dataset.m),
+  'quick-off':async()=>{await DB.del('meta','quick');S.quick=null;toast('تم إيقاف الفتح السريع');render()},
   'habit-sug':a=>{const i=$('#edForm [name=title]');i.value=a.textContent;ED.dirty=true},
   'att-del':(a,e)=>{e.stopPropagation();ED.files=ED.files.filter(x=>x!==a.dataset.fid);if(ED.added.includes(a.dataset.fid)){ED.added=ED.added.filter(x=>x!==a.dataset.fid);deleteFile(a.dataset.fid)}else ED.removed.push(a.dataset.fid);ED.dirty=true;renderAtts()},
   'att-open':async a=>{const id=a.dataset.fid,m=await fileMeta(id),u=await fileURL(id);
@@ -1202,7 +1394,9 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'&&$('#edito
   if(S.backupDir){try{S.backupPerm=await S.backupDir.queryPermission({mode:'readwrite'})}catch{S.backupPerm='prompt'}}
   navigator.storage?.persist?.().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-  showLock();
+  await showLock();
+  const qm=new URLSearchParams(location.search).get('quick');
+  if(qm){history.replaceState(null,'',location.pathname);Q.auto=qm==='voice';openQuick(qm==='text'?'text':'voice')}
 })();
 </script>
 </body>
