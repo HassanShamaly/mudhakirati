@@ -216,6 +216,36 @@ dialog::backdrop{background:rgba(20,18,14,.45);backdrop-filter:blur(2px)}
 .frow .fk-i{flex:0 0 36%}.frow .fv-i{flex:1;unicode-bidi:plaintext}
 .frow .lk{display:flex;align-items:center;gap:2px;cursor:pointer;font-size:.9rem;color:var(--ink)}
 .frow .lk input{width:auto;margin:0}
+.tblw{margin-bottom:1.3rem}
+.tblh{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}.tblh h3{flex:1;margin:0}
+.tscroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.itbl{width:100%;border-collapse:collapse;font-size:.93rem}
+.itbl th{background:var(--surface2);color:var(--muted);font-weight:600;font-size:.8rem;text-align:start;padding:.55rem .7rem;white-space:nowrap}
+.itbl td{padding:.2rem .45rem;border-top:1px solid var(--line);vertical-align:middle}
+.itbl tbody tr:hover td{background:color-mix(in srgb,var(--pri-soft) 45%,transparent)}
+.cell{border:0;background:none;padding:.35rem .35rem;border-radius:7px;cursor:copy;font:inherit;color:inherit;text-align:start;max-width:100%;overflow-wrap:anywhere}
+.cell:hover{background:var(--pri-soft)}
+.cell.ltr{direction:ltr;unicode-bidi:isolate;font-family:Consolas,"Segoe UI",monospace;font-size:.9rem}
+.cell.hid{color:var(--muted);letter-spacing:1px}
+.cell.flash{background:var(--ok);color:#fff}
+.ract{white-space:nowrap;width:1%}
+.addbar{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+@media (max-width:820px){
+  .itbl thead{display:none}
+  .itbl,.itbl tbody,.itbl tr,.itbl td{display:block;width:100%}
+  .itbl tr{border-top:1px solid var(--line);padding:.45rem .6rem}
+  .itbl tbody tr:first-child{border-top:0}
+  .itbl td{border:0;display:flex;align-items:center;gap:.4rem;padding:0}
+  .itbl td::before{content:attr(data-l);color:var(--muted);font-size:.75rem;width:6.2rem;flex-shrink:0}
+  .itbl tr{position:relative;padding-inline-end:3.4rem}
+  .cell.ltr{white-space:nowrap}
+  .addbar,#view>.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:.2rem}
+  .addbar .btn,#view>.chips .chip{flex-shrink:0}
+  .itbl td.ract{position:absolute;inset-inline-end:.3rem;top:.35rem;width:auto;display:flex;flex-direction:column;gap:.1rem}.itbl td.ract::before{content:none}
+  .itbl.kv td::before{content:none}
+  .itbl.kv td:first-child .cell{font-size:.78rem;color:var(--muted);padding:.1rem .35rem}
+  .itbl.kv td:nth-child(2) .cell{font-weight:600}
+}
 .imp-list{max-height:55vh;overflow:auto;display:grid;gap:.35rem;border:1px solid var(--line);border-radius:10px;padding:.6rem} .sync-row{display:flex;gap:.5rem;align-items:end;flex-wrap:wrap}.sync-row label{flex:1;min-width:200px}
 
 /* quick unlock & quick capture */
@@ -1083,6 +1113,9 @@ const INFO_TPL={
   iqama:{group:'docs',title:'الإقامة',fields:[['الاسم',0],['رقم الإقامة',1],['تاريخ الانتهاء',0]]},
   passport:{group:'docs',title:'جواز السفر',fields:[['الاسم بالإنجليزي',0],['رقم الجواز',1],['تاريخ الإصدار',0],['تاريخ الانتهاء',0]]},
   email:{group:'contact',title:'',fields:[['الخدمة / الموقع',0],['الإيميل',0],['اسم المستخدم',0]]},
+  phone:{group:'contact',title:'رقم جوال',fields:[['الجوال',0]]},
+  family:{group:'family',title:'',fields:[['الاسم بالعربي',0],['الصلة',0],['تاريخ الميلاد',0],['رقم الهوية / الإقامة',1],['رقم الجواز',1],['انتهاء الجواز',0]]},
+  addr:{group:'personal',title:'عنوان',fields:[['العنوان',0],['المدينة',0],['الرمز البريدي',0]]},
   custom:{group:'other',title:'',fields:[['',0]]}
 };
 const maskV=v=>{v=String(v);return v.length>4?'•••• '+v.slice(-4):'••••'};
@@ -1105,15 +1138,67 @@ function infoCard(it){
     ${it.body?`<div class="sn muted small" dir="auto" style="margin-top:.4rem;white-space:pre-line">${esc(it.body)}</div>`:''}
     ${it.files?.length?`<div class="tags"><span class="tag" data-act="open" data-id="${it.id}" style="cursor:pointer">📎 ${nf.format(it.files.length)} مرفق</span></div>`:''}</div>`;
 }
+const TBL=[
+  ['me','👤 بياناتي',[['k','البند'],['v','القيمة']],null],
+  ['email','📧 الإيميلات',[['email','الإيميل',0,1],['desc','الوصف'],['user','اسم المستخدم',0,1]],'email'],
+  ['phone','📞 أرقام الجوال',[['num','الرقم',0,1],['desc','الوصف']],'phone'],
+  ['bank','🏦 الحسابات البنكية',[['bank','البنك'],['holder','صاحب الحساب'],['acc','رقم الحساب',1,1],['iban','الآيبان',1,1],['swift','السويفت',0,1]],'bank'],
+  ['ids','🪪 الهوية والجوازات والمستندات',[['doc','الوثيقة'],['owner','صاحبها'],['num','الرقم',1,1],['exp','الانتهاء',0,1],['issuer','الجهة']],'iqama'],
+  ['family','👨‍👩‍👧 العائلة',[['name','الاسم'],['rel','الصلة'],['dob','الميلاد',0,1],['nid','الهوية / الإقامة',1,1],['pp','الجواز',1,1],['ppexp','انتهاء الجواز',0,1]],'family'],
+  ['addr','🏠 العناوين',[['k','البند'],['v','القيمة']],'addr'],
+  ['other','📁 بيانات أخرى',[['card','البطاقة'],['k','البند'],['v','القيمة']],'custom']
+];
+const ADD_LBL={email:'＋ إيميل',phone:'＋ رقم جوال',bank:'＋ حساب بنكي',iqama:'＋ هوية / إقامة',passport:'＋ جواز',family:'＋ فرد من العائلة',addr:'＋ عنوان',custom:'＋ بيانات أخرى'};
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/,PHONE_K=/جوال|هاتف|موبايل|تليفون|phone|mobile|واتس/i,IBAN_RE=/^[A-Z]{2}\d{2}[A-Z0-9]{10,32}$/i,
+  ADDR_K=/عنوان|المدينة|الحي|الشارع|صندوق|البريدي|المحافظة|مركز|قرية|^السعودية —|^مصر —/;
+function infoTables(){
+  const cards=byType('info'),used=new Set(),T={};TBL.forEach(t=>T[t[0]]=[]);
+  const mark=(c,i)=>{if(i>=0)used.add(c.id+':'+i)};
+  const take=(c,re)=>{const i=c.fields.findIndex((f,j)=>!used.has(c.id+':'+j)&&re.test(f.k));if(i<0)return '';mark(c,i);return c.fields[i].v};
+  const nameOf=c=>(c.fields.find(x=>/الاسم بالعربي/.test(x.k))||{}).v||'';
+  const bankCards=new Set();
+  for(const c of cards){const ib=c.fields.findIndex(f=>/آيبان|ايبان|IBAN/i.test(f.k)||IBAN_RE.test(String(f.v).replace(/\s/g,'')));
+    if(c.group!=='bank'&&ib<0)continue;bankCards.add(c.id);
+    const row={id:c.id,card:c.id,cells:{bank:take(c,/بنك|مصرف|bank/i),holder:take(c,/صاحب|الاسم|holder/i),acc:take(c,/رقم الحساب|account/i),iban:take(c,/آيبان|ايبان|IBAN/i),swift:take(c,/سويفت|swift|bic/i)}};
+    if(!row.cells.iban&&ib>=0&&!used.has(c.id+':'+ib)){row.cells.iban=c.fields[ib].v;mark(c,ib)}
+    if(!row.cells.bank)row.cells.bank=(c.title||'').replace(/^حساب بنكي\s*—?\s*/,'')||'—';
+    T.bank.push(row)}
+  for(const c of cards)if(c.group==='family'&&!bankCards.has(c.id))
+    T.family.push({id:c.id,card:c.id,cells:{name:take(c,/الاسم بالعربي|^الاسم$/)||(c.title||'').replace(/^👤\s*/,''),rel:take(c,/الصلة/),dob:take(c,/الميلاد/),
+      nid:take(c,/هوية|إقامة|اقامة/),pp:take(c,/رقم الجواز/),ppexp:take(c,/انتهاء الجواز/)||c.exp||''}});
+  for(const c of cards){if(bankCards.has(c.id)||c.group==='family')continue;
+    if(c.group==='docs'){T.ids.push({id:c.id,card:c.id,cells:{doc:c.title||'وثيقة',owner:take(c,/صاحب|الاسم/),num:take(c,/رقم|الرقم/),exp:take(c,/انتهاء/)||c.exp||'',issuer:take(c,/الجهة|جهة/)}});continue}
+    c.fields.forEach((f,i)=>{if(used.has(c.id+':'+i)||!/رقم الإقامة|رقم الهوية|رقم الجواز|رقم السجل|رقم الحدود/.test(f.k))return;mark(c,i);
+      let exp='';if(/جواز/.test(f.k)){const j=c.fields.findIndex(x=>/انتهاء الجواز/.test(x.k));if(j>=0){exp=c.fields[j].v;mark(c,j)}const k2=c.fields.findIndex(x=>/جهة إصدار الجواز|إصدار الجواز/.test(x.k));}
+      T.ids.push({id:c.id+':'+i,card:c.id,cells:{doc:f.k.replace(/^رقم\s*/,''),owner:nameOf(c),num:f.v,exp,issuer:''}})})}
+  for(const c of cards)c.fields.forEach((f,i)=>{const key=c.id+':'+i;if(used.has(key))return;
+    if(EMAIL_RE.test(String(f.v).trim())){mark(c,i);const u=c.fields.findIndex((x,j)=>!used.has(c.id+':'+j)&&/اسم المستخدم|username/i.test(x.k));const user=u>=0?c.fields[u].v:'';mark(c,u);
+      const sv=c.fields.findIndex((x,j)=>!used.has(c.id+':'+j)&&/الخدمة|الموقع/.test(x.k));const svc=sv>=0?c.fields[sv].v:'';mark(c,sv);
+      T.email.push({id:key,card:c.id,cells:{email:f.v,desc:svc||(c.title&&!/أرقامي|بياناتي|إيميلاتي/.test(c.title)?c.title:f.k),user}})}
+    else if(PHONE_K.test(f.k)){mark(c,i);T.phone.push({id:key,card:c.id,cells:{num:f.v,desc:f.k.replace(/^(الجوال|جوال|هاتف)\s*/,'')||c.title||f.k}})}
+    else if(ADDR_K.test(f.k)){mark(c,i);T.addr.push({id:key,card:c.id,cells:{k:f.k,v:f.v}})}});
+  for(const c of cards)c.fields.forEach((f,i)=>{const key=c.id+':'+i;if(used.has(key))return;
+    if(c.group==='personal')T.me.push({id:key,card:c.id,cells:{k:f.k,v:f.v},sens:f.s});
+    else T.other.push({id:key,card:c.id,cells:{card:c.title||'',k:f.k,v:f.v},sens:f.s})});
+  return T;
+}
 function vInfo(){
-  const all=byType('info');
-  const tools=`<div class="row-btns"><button class="btn primary" data-act="info-tpl" data-t="bank">🏦 حساب بنكي</button><button class="btn" data-act="info-tpl" data-t="iqama">🪪 إقامة</button>
-    <button class="btn" data-act="info-tpl" data-t="passport">🛂 جواز</button><button class="btn" data-act="info-tpl" data-t="email">📧 حساب/إيميل</button><button class="btn" data-act="info-tpl" data-t="custom">＋ مخصص</button>
-    <button class="btn ghost" data-act="info-import">📥 استيراد من سجل الأوراق الشخصية</button></div>`;
-  if(!all.length)return tools+`<div class="card">${emptyBox('هنا معلوماتك الأساسية بنسخ بضغطة: حساباتك البنكية، رقم الإقامة، الجواز، إيميلاتك…<br>ابدأ بقالب من فوق، أو استورد بياناتك من «سجل الأوراق الشخصية» (ملف قاعدة_البيانات.json في مجلد 00_التطبيق).')}</div>`;
-  return tools+INFO_GROUPS.map(([g,label])=>{const list=all.filter(i=>(i.group||'other')===g).sort((a,b)=>(a.title||'').localeCompare(b.title||'','ar'));
-    return list.length?`<h3 style="margin:1.2rem 0 .6rem">${label}</h3><div class="grid2" style="align-items:start">${list.map(infoCard).join('')}</div>`:''}).join('')
-    +`<p class="muted small" style="margin-top:1rem">🔒 كل البطاقات مشفّرة ومتزامنة زي باقي المذكرة، ومش بتدخل في تصدير PDF/Word.</p>`;
+  const T=infoTables(),tab=S.infoTab||'all';S.tblCache=T;
+  const total=byType('info').length;
+  const chips=`<div class="chips"><button class="chip ${tab==='all'?'on':''}" data-act="info-tab" data-t="all">الكل</button>${TBL.filter(t=>T[t[0]].length||tab===t[0]).map(t=>
+    `<button class="chip ${tab===t[0]?'on':''}" data-act="info-tab" data-t="${t[0]}">${t[1]} <small>(${nf.format(T[t[0]].length)})</small></button>`).join('')}</div>`;
+  const adds=`<div class="addbar">${['email','phone','bank','iqama','passport','family','addr','custom'].map(k=>`<button class="btn ${k==='bank'?'primary':''}" data-act="info-tpl" data-t="${k}">${ADD_LBL[k]}</button>`).join('')}
+    <button class="btn ghost" data-act="info-import">📥 استيراد من الأوراق الشخصية</button></div>`;
+  if(!total)return adds+`<div class="card">${emptyBox('هنا معلوماتك الأساسية في جداول منظّمة: إيميلاتك، أرقامك، حساباتك البنكية، الهوية والجوازات، العائلة…<br>كل خانة تنسخها بضغطة. ابدأ بزرار من فوق، أو استورد بياناتك من «سجل الأوراق الشخصية».')}</div>`;
+  const tables=TBL.filter(t=>tab==='all'?T[t[0]].length:tab===t[0]).map(([key,label,cols,tpl])=>{const rows=T[key];
+    const body=rows.length?rows.map((r,ri)=>{const rev=S.reveal.has('t:'+r.id);let anySec=false;
+      const tds=cols.map(c=>{const v=String(r.cells[c[0]]||'');const sec=!!v&&(!!c[2]||(c[0]==='v'&&r.sens));if(sec)anySec=true;const show=!sec||rev;
+        return `<td data-l="${c[1]}">${v?`<button class="cell ${c[3]?'ltr':''} ${show?'':'hid'}" data-act="cell-copy" data-t="${key}" data-r="${ri}" data-c="${c[0]}" data-l="${esc(c[1])}" title="اضغط للنسخ">${esc(show?v:maskV(v))}</button>${c[0]==='exp'||c[0]==='ppexp'?expBadge(v):''}`:'<span class="muted">—</span>'}</td>`}).join('');
+      return `<tr>${tds}<td class="ract">${anySec?`<button class="eye" data-act="row-eye" data-id="${r.id}" title="${rev?'إخفاء':'إظهار'}">${rev?'🙈':'👁️'}</button>`:''}<button class="eye" data-act="open" data-id="${r.card}" title="تعديل">✏️</button></td></tr>`}).join('')
+      :`<tr><td colspan="${cols.length+1}">${emptyBox('لسه مفيش بيانات هنا')}</td></tr>`;
+    return `<section class="tblw"><div class="tblh"><h3>${label} <span class="muted small">(${nf.format(rows.length)})</span></h3>${tpl?`<button class="btn ghost" data-act="info-tpl" data-t="${tpl}">${ADD_LBL[tpl]}</button>`:''}</div>
+      <div class="tscroll"><table class="itbl ${cols.length===2&&cols[0][0]==='k'?'kv':''}"><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${body}</tbody></table></div></section>`}).join('');
+  return chips+(tab==='all'?adds:'')+tables+`<p class="muted small">💡 اضغط على أي خانة تتنسخ على طول. 👁️ يظهر الأرقام المخفية، و✏️ يعدّل. كل البيانات مشفّرة ومتزامنة ومش بتدخل في تصدير PDF/Word.</p>`;
 }
 function expiringCard(){
   const l=byType('info').map(i=>[i,expDays(i.exp)]).filter(([,d])=>d!==null&&d<=60).sort((a,b)=>a[1]-b[1]);
@@ -1345,6 +1430,9 @@ const ACT={
   'info-copy':a=>{const f=S.items.get(a.dataset.id)?.fields[+a.dataset.i];if(f)copyText(f.v,f.k)},
   'info-eye':a=>{const k=a.dataset.id+':'+a.dataset.i;S.reveal.has(k)?S.reveal.delete(k):S.reveal.add(k);render()},
   'info-copyall':a=>{const it=S.items.get(a.dataset.id);copyText([it.title,...it.fields.map(f=>`${f.k}: ${f.v}`)].join('\n'),it.title||'البطاقة')},
+  'info-tab':a=>{S.infoTab=a.dataset.t;render()},
+  'cell-copy':a=>{const r=S.tblCache&&S.tblCache[a.dataset.t]&&S.tblCache[a.dataset.t][+a.dataset.r];if(!r)return;copyText(String(r.cells[a.dataset.c]),a.dataset.l);a.classList.add('flash');setTimeout(()=>a.classList.remove('flash'),450)},
+  'row-eye':a=>{const k='t:'+a.dataset.id;S.reveal.has(k)?S.reveal.delete(k):S.reveal.add(k);render()},
   'info-tpl':a=>{const tp=INFO_TPL[a.dataset.t];openEditor(newItem('info',{group:tp.group,title:tp.title,fields:tp.fields.map(([k,s])=>({k,v:'',s:!!s}))}),true)},
   'info-import':()=>$('#papersFile').click(),
   'quick':a=>{$('#newMenu').hidden=true;openQuick(a.dataset.m||'voice')},
