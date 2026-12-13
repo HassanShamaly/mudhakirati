@@ -217,6 +217,9 @@ dialog::backdrop{background:rgba(20,18,14,.45);backdrop-filter:blur(2px)}
 .frow .lk{display:flex;align-items:center;gap:2px;cursor:pointer;font-size:.9rem;color:var(--ink)}
 .frow .lk input{width:auto;margin:0}
 .tblw{margin-bottom:1.3rem}
+.chips.people{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.45rem .6rem;align-items:center}
+.chips.people .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ppl-l{font-size:1.1rem;margin-inline-end:.2rem}
 .tblh{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}.tblh h3{flex:1;margin:0}
 .tscroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 .itbl{width:100%;border-collapse:collapse;font-size:.93rem}
@@ -241,7 +244,7 @@ dialog::backdrop{background:rgba(20,18,14,.45);backdrop-filter:blur(2px)}
   .itbl td::before{content:attr(data-l);color:var(--muted);font-size:.75rem;width:6.2rem;flex-shrink:0}
   .itbl tr{position:relative;padding-inline-end:3.4rem}
   .cell.ltr{white-space:nowrap}
-  .addbar,#view>.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:.2rem}
+  .addbar,#view>.chips,#view>.chips.people{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:.2rem}
   .addbar .btn,#view>.chips .chip{flex-shrink:0}
   .itbl td.ract{position:absolute;inset-inline-end:.3rem;top:.35rem;width:auto;display:flex;flex-direction:column;gap:.1rem}.itbl td.ract::before{content:none}
   .itbl.kv td::before{content:none}
@@ -780,7 +783,9 @@ function edHTML(it,isNew){
   if(t==='goal')fields=`<div class="fields"><label>الموعد المستهدف<input type="date" name="target" value="${it.target||''}"></label></div>
     <div><span class="muted small">الخطوات</span><div id="edSteps">${(it.steps||[]).map(stepRow).join('')}</div><button type="button" class="btn ghost" data-act="step-add">＋ خطوة</button></div>`;
   if(t==='habit')fields=`<div class="sugs">${['📖 ورد القرآن','📿 أذكار الصباح والمساء','🚶 مشي ٣٠ دقيقة','📚 قراءة ٢٠ صفحة','💧 ٨ أكواب ماء','📵 ساعة بدون جوال'].map(s=>`<button type="button" class="chip" data-act="habit-sug">${s}</button>`).join('')}</div>`;
-  if(t==='info')fields=`<div class="fields"><label>القسم<select name="group">${INFO_GROUPS.map(g=>`<option value="${g[0]}" ${it.group===g[0]?'selected':''}>${g[1]}</option>`).join('')}</select></label>
+  if(t==='info')fields=`<div class="fields"><label>👤 صاحب البيانات<input name="owner" list="ownersList" dir="auto" value="${esc(it.owner||'')}" placeholder="${esc(cardOwner(it))}"></label>
+    <datalist id="ownersList">${knownOwners().map(o=>`<option value="${esc(o)}">`).join('')}</datalist></div>
+    <div class="fields"><label>القسم<select name="group">${INFO_GROUPS.map(g=>`<option value="${g[0]}" ${it.group===g[0]?'selected':''}>${g[1]}</option>`).join('')}</select></label>
     <label>تاريخ الانتهاء (للتنبيه — اختياري)<input type="date" name="exp" value="${it.exp||''}"></label></div>
     <div><span class="muted small">الحقول — علّم 🔒 للأرقام الحساسة عشان تتخفي لحد ما تضغط 👁️</span><div id="edFields">${(it.fields||[]).map(fieldRow).join('')}</div>
     <button type="button" class="btn ghost" data-act="field-add">＋ حقل</button></div>`;
@@ -818,7 +823,7 @@ function edCollect(){
   if(it.type==='task'){const due=fd.get('due')||'';if(due!==it.due)it.notified=false;it.due=due;it.priority=fd.get('priority')||'normal';it.remind=!!fd.get('remind');
     const done=!!fd.get('done');if(done&&!it.done)it.doneAt=Date.now();it.done=done}
   if(it.type==='goal'){it.target=fd.get('target')||'';it.steps=$$('#edSteps .step').map(r=>({t:r.querySelector('.st').value.trim(),done:r.querySelector('input[type=checkbox]').checked})).filter(s=>s.t)}
-  if(it.type==='info'){it.group=fd.get('group')||'other';it.exp=fd.get('exp')||'';
+  if(it.type==='info'){it.group=fd.get('group')||'other';it.owner=(fd.get('owner')||'').trim();it.exp=fd.get('exp')||'';
     const oldF=it.fields||[];it.fields=$$('#edFields .frow').map(r=>{const k=r.querySelector('.fk-i').value.trim(),o=oldF.find(x=>x.k===k);const f={k,v:r.querySelector('.fv-i').value.trim(),s:r.querySelector('.fs').checked};if(o&&o.ord!=null)f.ord=o.ord;return f}).filter(f=>f.k||f.v)}
   it.files=[...ED.files];return it;
 }
@@ -1153,6 +1158,14 @@ const TBL=[
 const ADD_LBL={email:'＋ إيميل',phone:'＋ رقم جوال',bank:'＋ حساب بنكي',iqama:'＋ هوية / إقامة',passport:'＋ جواز',family:'＋ فرد من العائلة',addr:'＋ عنوان',custom:'＋ بيانات أخرى'};
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/,PHONE_K=/جوال|هاتف|موبايل|تليفون|phone|mobile|واتس/i,IBAN_RE=/^[A-Z]{2}\d{2}[A-Z0-9]{10,32}$/i,
   ADDR_K=/عنوان|المدينة|الحي|الشارع|صندوق|البريدي|المحافظة|مركز|قرية|^السعودية —|^مصر —/;
+const firstName=s=>String(s||'').replace(/^[^\p{L}]+/u,'').trim().split(/[\s—\-–(]+/)[0]||'';
+function meName(){if(S.settings.meName)return S.settings.meName;const me=byType('info').find(c=>c.src==='papers:me')||byType('info').find(c=>c.group==='personal'&&c.fields.some(f=>/الاسم بالعربي/.test(f.k)));
+  const n=me&&(me.fields.find(f=>/الاسم بالعربي/.test(f.k))||{}).v;return firstName(n)||'أنا'}
+function cardOwner(c){if(c.owner)return firstName(c.owner);
+  if(c.group==='family')return firstName((c.title||'').replace(/^👤\s*/,''))||firstName((c.fields.find(f=>/الاسم بالعربي|^الاسم$/.test(f.k))||{}).v)||'العائلة';
+  const o=(c.fields.find(f=>/صاحب المستند|صاحب الحساب|صاحبها|^الاسم$|الاسم بالعربي/.test(f.k))||{}).v;return o?firstName(o):meName()}
+function knownOwners(){const m=new Map();for(const c of byType('info')){const o=cardOwner(c);m.set(o,(m.get(o)||0)+1)}
+  const me=meName();return [...m.entries()].sort((a,b)=>(b[0]===me)-(a[0]===me)||b[1]-a[1]).map(x=>x[0])}
 function infoTables(){
   const cards=byType('info'),used=new Set(),T={};TBL.forEach(t=>T[t[0]]=[]);
   const mark=(c,i)=>{if(i>=0)used.add(c.id+':'+i)};
@@ -1182,12 +1195,18 @@ function infoTables(){
   for(const c of cards)c.fields.forEach((f,i)=>{const key=c.id+':'+i;if(used.has(key))return;
     if(c.group==='personal')T.me.push({id:key,card:c.id,fi:[i],cells:{k:f.k,v:f.v},sens:f.s});
     else T.other.push({id:key,card:c.id,fi:[i],cells:{card:c.title||'',k:f.k,v:f.v},sens:f.s})});
+  const own=new Map(),P=S.infoPerson&&S.infoPerson!=='all'?S.infoPerson:null;S.ownerCounts={};
+  for(const k in T){T[k].forEach(r=>{if(!own.has(r.card)){const c=S.items.get(r.card);own.set(r.card,c?cardOwner(c):'')}r.owner=own.get(r.card);S.ownerCounts[r.owner]=(S.ownerCounts[r.owner]||0)+1});
+    if(P)T[k]=T[k].filter(r=>r.owner===P)}
   for(const k in T){T[k].forEach((r,d)=>{const c=S.items.get(r.card),f=r.fi&&c&&c.fields[r.fi[0]],o=r.fi?f&&f.ord:c&&c.ord;r._o=o==null?1e6+d:o});T[k].sort((a,b)=>a._o-b._o)}
   return T;
 }
 function vInfo(){
-  const T=infoTables(),tab=S.infoTab||'all';S.tblCache=T;
-  const total=byType('info').length;
+  if(S.infoPerson&&S.infoPerson!=='all'&&!knownOwners().includes(S.infoPerson))S.infoPerson='all';
+  const T=infoTables(),tab=S.infoTab||'all',per=S.infoPerson||'all';S.tblCache=T;
+  const total=byType('info').length,owners=knownOwners(),me=meName();
+  const people=owners.length>1?`<div class="chips people"><span class="ppl-l">👥</span><button class="chip ${per==='all'?'on':''}" data-act="info-person" data-p="all">الكل</button>${owners.map(o=>
+    `<button class="chip ${per===o?'on':''}" data-act="info-person" data-p="${esc(o)}">${o===me?'👤 ':''}${esc(o)} <small>(${nf.format(S.ownerCounts[o]||0)})</small></button>`).join('')}</div>`:'';
   const chips=`<div class="chips"><button class="chip ${tab==='all'?'on':''}" data-act="info-tab" data-t="all">الكل</button>${TBL.filter(t=>T[t[0]].length||tab===t[0]).map(t=>
     `<button class="chip ${tab===t[0]?'on':''}" data-act="info-tab" data-t="${t[0]}">${t[1]} <small>(${nf.format(T[t[0]].length)})</small></button>`).join('')}</div>`;
   const adds=`<div class="addbar">${['email','phone','bank','iqama','passport','family','addr','custom'].map(k=>`<button class="btn ${k==='bank'?'primary':''}" data-act="info-tpl" data-t="${k}">${ADD_LBL[k]}</button>`).join('')}
@@ -1201,7 +1220,7 @@ function vInfo(){
       :`<tr><td colspan="${cols.length+1}">${emptyBox('لسه مفيش بيانات هنا')}</td></tr>`;
     return `<section class="tblw"><div class="tblh"><h3>${label} <span class="muted small">(${nf.format(rows.length)})</span></h3>${tpl?`<button class="btn ghost" data-act="info-tpl" data-t="${tpl}">${ADD_LBL[tpl]}</button>`:''}</div>
       <div class="tscroll"><table class="itbl ${cols.length===2&&cols[0][0]==='k'?'kv':''}"><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${body}</tbody></table></div></section>`}).join('');
-  return chips+(tab==='all'?adds:'')+tables+`<p class="muted small">💡 اضغط على أي خانة تتنسخ على طول. 👁️ يظهر الأرقام المخفية، ✏️ يعدّل، 🗑️ يحذف الصف، واسحب ⠿ لفوق أو لتحت عشان ترتّب. كل البيانات مشفّرة ومتزامنة ومش بتدخل في تصدير PDF/Word.</p>`;
+  return people+chips+(tab==='all'?adds:'')+(per!=='all'&&!TBL.some(t=>T[t[0]].length)?`<div class="card">${emptyBox('مفيش بيانات لـ «'+esc(per)+'» في القسم ده')}</div>`:'')+tables+`<p class="muted small">💡 اضغط على أي خانة تتنسخ على طول. 👁️ يظهر الأرقام المخفية، ✏️ يعدّل، 🗑️ يحذف الصف، واسحب ⠿ لفوق أو لتحت عشان ترتّب. كل البيانات مشفّرة ومتزامنة ومش بتدخل في تصدير PDF/Word.</p>`;
 }
 function expiringCard(){
   const l=byType('info').map(i=>[i,expDays(i.exp)]).filter(([,d])=>d!==null&&d<=60).sort((a,b)=>a[1]-b[1]);
@@ -1218,22 +1237,23 @@ function papersToCards(d){
   const me=clean([Fd('الاسم بالعربي',id.arName||head?.arFull),Fd('الاسم بالإنجليزي',id.enName||head?.enFull),Fd('المسمى الوظيفي',id.titleAr||head?.jobAr),Fd('Job title',id.titleEn||head?.jobEn),
     Fd('تاريخ الميلاد',id.dob||head?.dob),Fd('مكان الميلاد',id.pobAr||head?.pobAr),Fd('الجنسية',id.nationalityAr||head?.nationalityAr),Fd('الإقامة في',id.residenceAr),
     Fd('رقم الإقامة',id.iqama||head?.natId,true),Fd('رقم الجواز',id.passport||hp.num,true),Fd('إصدار الجواز',hp.issue),Fd('انتهاء الجواز',id.passportExp||hp.exp),Fd('جهة إصدار الجواز',hp.issuerAr)]);
-  if(me.length)cards.push({src:'papers:me',group:'personal',title:'👤 بياناتي الأساسية',exp:id.passportExp||hp.exp||'',fields:me});
+  const meK=(head&&head.key)||firstName(id.arName);
+  if(me.length)cards.push({src:'papers:me',owner:meK,group:'personal',title:'👤 بياناتي الأساسية',exp:id.passportExp||hp.exp||'',fields:me});
   [id.iqama,head?.natId,id.passport,hp.num].forEach(n=>n&&seen.add(String(n).trim()));
   const ct=clean([Fd('جوال السعودية',id.phoneKsa,false),Fd('جوال مصر',id.phoneEg,false),Fd('الإيميل',id.email,false),Fd('إيميل بديل',id.emailAlt,false),Fd('LinkedIn',id.linkedin,false),Fd('Bayt',id.bayt,false),
     ...Object.entries((head&&head.contact)||{}).map(([k,v])=>Fd(k,v,false))],true);
-  if(ct.length)cards.push({src:'papers:contact',group:'contact',title:'📞 أرقامي وإيميلاتي',fields:ct});
+  if(ct.length)cards.push({src:'papers:contact',owner:meK,group:'contact',title:'📞 أرقامي وإيميلاتي',fields:ct});
   if(head){const ad=clean([...Object.entries(head.addrKsa||{}).map(([k,v])=>Fd('السعودية — '+k,v,false)),...Object.entries(head.addrEg||{}).map(([k,v])=>Fd('مصر — '+k,v,false)),...Object.entries(head.extra||{}).map(([k,v])=>Fd(k,v))]);
-    if(ad.length)cards.push({src:'papers:addr',group:'personal',title:'🏠 العناوين وأرقام أخرى',fields:ad})}
+    if(ad.length)cards.push({src:'papers:addr',owner:meK,group:'personal',title:'🏠 العناوين وأرقام أخرى',fields:ad})}
   for(const p of ppl){if(p===head)continue;const pp=p.passport||{};
     const f=clean([Fd('الاسم بالعربي',p.arFull),Fd('الاسم بالإنجليزي',p.enFull),Fd('الصلة',p.relation,false),Fd('تاريخ الميلاد',p.dob),Fd('الجنسية',p.nationalityAr),
       Fd('رقم الهوية / الإقامة',p.natId,true),Fd('رقم الجواز',pp.num,true),Fd('إصدار الجواز',pp.issue),Fd('انتهاء الجواز',pp.exp),Fd('جهة إصدار الجواز',pp.issuerAr),
       Fd('التأشيرة',typeof p.visa==='string'?p.visa:'',true),...Object.entries(p.edu||{}).map(([k,v])=>Fd(k,v,false)),...Object.entries(p.extra||{}).map(([k,v])=>Fd(k,v))]);
     [p.natId,pp.num].forEach(n=>n&&seen.add(String(n).trim()));
-    if(f.length)cards.push({src:'papers:p:'+(p.key||p.arFull),group:'family',title:'👤 '+(p.key||p.arFull||'فرد')+(p.relation?' — '+String(p.relation).split(/[—-]/)[0].trim():''),exp:pp.exp||'',fields:f})}
+    if(f.length)cards.push({src:'papers:p:'+(p.key||p.arFull),owner:p.key||firstName(p.arFull),group:'family',title:'👤 '+(p.key||p.arFull||'فرد')+(p.relation?' — '+String(p.relation).split(/[—-]/)[0].trim():''),exp:pp.exp||'',fields:f})}
   for(const x of d.docs||[]){const n=String(x.num||'').trim();if(!n||String(x.cat||'').startsWith('11_')||seen.has(n))continue;seen.add(n);
     const f=clean([Fd('الرقم',n,true),Fd('الجهة',x.issuer,false),Fd('صاحب المستند',x.owner,false),Fd('تاريخ الإصدار',x.issue,false),Fd('تاريخ الانتهاء',x.exp,false)]);
-    cards.push({src:'papers:d:'+x.id,group:String(x.cat||'').startsWith('04_')?'bank':'docs',title:x.name||'مستند',exp:x.exp||'',fields:f,body:String(x.notes||'').length<400?String(x.notes||''):''})}
+    cards.push({src:'papers:d:'+x.id,owner:firstName(x.owner),group:String(x.cat||'').startsWith('04_')?'bank':'docs',title:x.name||'مستند',exp:x.exp||'',fields:f,body:String(x.notes||'').length<400?String(x.notes||''):''})}
   return cards;
 }
 async function importPapers(file){
@@ -1251,8 +1271,8 @@ async function importPapers(file){
   f.onsubmit=async e=>{e.preventDefault();const sel=[...f.querySelectorAll('[data-i]:checked')].map(c=>cards[+c.dataset.i]);dlg.close();
     let nNew=0,nUp=0;
     for(const c of sel){const old=ex.get(c.src);
-      if(old){for(const nf_ of c.fields){const o=old.fields.find(x=>x.k===nf_.k);if(o){o.v=nf_.v}else old.fields.push(nf_)}if(c.exp)old.exp=c.exp;await saveItem(old);nUp++}
-      else{await saveItem(newItem('info',{src:c.src,group:c.group,title:c.title,exp:c.exp||'',fields:c.fields,body:c.body||''}));nNew++}}
+      if(old){for(const nf_ of c.fields){const o=old.fields.find(x=>x.k===nf_.k);if(o){o.v=nf_.v}else old.fields.push(nf_)}if(c.exp)old.exp=c.exp;if(c.owner&&!old.owner)old.owner=c.owner;await saveItem(old);nUp++}
+      else{await saveItem(newItem('info',{src:c.src,owner:c.owner||'',group:c.group,title:c.title,exp:c.exp||'',fields:c.fields,body:c.body||''}));nNew++}}
     S.view='info';render();toast(`تم ✓ ${nf.format(nNew)} بطاقة جديدة${nUp?` و${nf.format(nUp)} اتحدّثت`:''}`)};
   dlg.showModal();
 }
@@ -1449,6 +1469,7 @@ const ACT={
   'info-eye':a=>{const k=a.dataset.id+':'+a.dataset.i;S.reveal.has(k)?S.reveal.delete(k):S.reveal.add(k);render()},
   'info-copyall':a=>{const it=S.items.get(a.dataset.id);copyText([it.title,...it.fields.map(f=>`${f.k}: ${f.v}`)].join('\n'),it.title||'البطاقة')},
   'info-tab':a=>{S.infoTab=a.dataset.t;render()},
+  'info-person':a=>{S.infoPerson=a.dataset.p;render()},
   'cell-copy':a=>{const r=S.tblCache&&S.tblCache[a.dataset.t]&&S.tblCache[a.dataset.t][+a.dataset.r];if(!r)return;copyText(String(r.cells[a.dataset.c]),a.dataset.l);a.classList.add('flash');setTimeout(()=>a.classList.remove('flash'),450)},
   'row-del':async a=>{const r=S.tblCache&&S.tblCache[a.dataset.t]&&S.tblCache[a.dataset.t][+a.dataset.r];if(!r)return;const c=S.items.get(r.card);if(!c)return;
     const col0=TBL.find(t=>t[0]===a.dataset.t)[2][0][0],label=r.cells[col0]||'الصف';const whole=!r.fi||r.id===r.card;
@@ -1457,7 +1478,7 @@ const ACT={
     if(whole||!c.fields.length)await deleteItem(c);else await saveItem(c);
     toast('تم الحذف');render()},
   'row-eye':a=>{const k='t:'+a.dataset.id;S.reveal.has(k)?S.reveal.delete(k):S.reveal.add(k);render()},
-  'info-tpl':a=>{const tp=INFO_TPL[a.dataset.t];openEditor(newItem('info',{group:tp.group,title:tp.title,fields:tp.fields.map(([k,s])=>({k,v:'',s:!!s}))}),true)},
+  'info-tpl':a=>{const tp=INFO_TPL[a.dataset.t],per=S.infoPerson&&S.infoPerson!=='all'?S.infoPerson:'';openEditor(newItem('info',{group:tp.group,title:tp.title,owner:per,fields:tp.fields.map(([k,s])=>({k,v:'',s:!!s}))}),true)},
   'info-import':()=>$('#papersFile').click(),
   'quick':a=>{$('#newMenu').hidden=true;openQuick(a.dataset.m||'voice')},
   'quick-setup':a=>quickSetup(a.dataset.m),
